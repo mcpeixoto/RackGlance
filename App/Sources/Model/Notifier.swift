@@ -88,6 +88,8 @@ final class Notifier {
         case .gpuMemPercent: "GPU memory"
         case .gpuTempC: "GPU temperature"
         case .runnersBusy: "Busy runners"
+        case .memCacheBytes: "Memory cache"
+        case .gpuMemUsedMB: "GPU memory used"
         }
     }
 
@@ -103,6 +105,10 @@ final class Notifier {
             return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .binary) + "/s"
         case .runnersBusy:
             return whole(value)
+        case .memCacheBytes:
+            return Formatting.memory(value)
+        case .gpuMemUsedMB:
+            return Formatting.memory(value * 1024 * 1024)
         case .load1, .load5, .load15, .loadPerCore:
             return value.formatted(.number.precision(.fractionLength(0...2)))
         }

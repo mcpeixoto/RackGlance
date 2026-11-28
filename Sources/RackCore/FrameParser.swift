@@ -44,6 +44,8 @@ public enum FrameParser {
         if let lines = sections["docker"] { snap.containers = parseContainers(lines, stats: sections["dockerstats"] ?? []) }
         if let lines = sections["units"] { snap.failedUnits = lines.compactMap(parseUnit) }
         if let lines = sections["ci"] { snap.ci = parseCI(lines) }
+        if let lines = sections["gpuproc"] { snap.gpuProcesses = lines.compactMap(parseGPUProcess) }
+        if let lines = sections["topmem"] { snap.topMemory = lines.compactMap(parseTopProcess) }
         return snap
     }
 
@@ -90,7 +92,9 @@ public enum FrameParser {
         }
         guard let total = kv["MemTotal"], let available = kv["MemAvailable"] else { return nil }
         return MemInfo(totalKB: total, availableKB: available,
-                       swapTotalKB: kv["SwapTotal"] ?? 0, swapFreeKB: kv["SwapFree"] ?? 0)
+                       swapTotalKB: kv["SwapTotal"] ?? 0, swapFreeKB: kv["SwapFree"] ?? 0,
+                       buffersKB: kv["Buffers"], cachedKB: kv["Cached"],
+                       sReclaimableKB: kv["SReclaimable"], shmemKB: kv["Shmem"])
     }
 
     static func parseLoad(_ line: Substring) -> LoadAvg? {
@@ -138,8 +142,42 @@ public enum FrameParser {
             guard i < f.count, let v = Double(f[i]), v.isFinite else { return nil }
             return v
         }
+        // Columns 7+ (power.limit, fan.speed, uuid) only come from newer collectors.
+        let uuid = f.count > 9 && f[9].hasPrefix("GPU-") ? f[9] : nil
         return GPUStat(index: index, name: f[1], utilization: value(2), memoryUsedMB: value(3),
-                       memoryTotalMB: value(4), temperatureC: value(5), powerW: value(6))
+                       memoryTotalMB: value(4), temperatureC: value(5), powerW: value(6),
+                       powerLimitW: value(7), fanPercent: value(8), uuid: uuid)
+    }
+
+    /// "GPU-uuid, pid, process_name, used_memory". Old drivers print "[N/A]" for every field
+    /// but the uuid; those rows say nothing and are dropped.
+    static func parseGPUProcess(_ line: Substring) -> GPUProcess? {
+        let f = line.split(separator: ",", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        guard f.count >= 4, let pid = Int(f[1]), pid > 0 else { return nil }
+        // A process name may itself contain commas; the memory is always the last column.
+        let name = f[2..<(f.count - 1)].joined(separator: ", ")
+        let used = Double(f[f.count - 1]).flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+        return GPUProcess(gpuUUID: f[0], pid: pid, name: name, usedMemoryMB: used)
+    }
+
+    /// "rss pid comm"; comm can contain spaces ("tmux: server").
+    static func parseTopProcess(_ line: Substring) -> TopProcess? {
+        let f = fields(line)
+        guard f.count >= 3, let rss = UInt64(f[0]), let second = Int(f[1]) else { return nil }
+        // Grouped "rss count pid name"; plain "rss pid name" from older collectors.
+        let grouped = f.count >= 4 && Int(f[2]) != nil
+        let pid = grouped ? Int(f[2])! : second
+        let count = grouped ? second : 1
+        guard pid > 0, count > 0 else { return nil }
+        var rest = line[...]
+        for _ in 0..<(grouped ? 3 : 2) {
+            rest = rest.drop(while: { $0 == " " || $0 == "\t" })
+            rest = rest.drop(while: { $0 != " " && $0 != "\t" })
+        }
+        let name = rest.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return nil }
+        return TopProcess(pid: pid, name: name, rssKB: rss, count: count)
     }
 
     static func parseRunners(_ lines: [Substring]) -> [RunnerStatus] {

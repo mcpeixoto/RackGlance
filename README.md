@@ -4,6 +4,9 @@ Your servers in the macOS menu bar: status, load and history over plain SSH.
 Nothing to install on the servers.
 
 - CPU, memory, swap, load, network, disk I/O and disk usage, sampled every few seconds
+- RAM as used / total GB with the page cache split out, and per-GPU VRAM, utilisation,
+  temperature and power for NVIDIA cards
+- The processes holding the most RAM, and the ones holding GPU memory
 - History for 1 hour, 24 hours, 7 days and 30 days, kept in a local SQLite file
 - Docker containers, failed systemd units, NVIDIA GPUs and GitHub Actions self-hosted runners, when the host has them
 - GitHub Actions jobs on your self-hosted runners: what is running where, recent results, and

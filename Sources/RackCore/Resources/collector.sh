@@ -122,7 +122,7 @@ while :; do
   printf '@@stat\n'
   grep '^cpu ' /proc/stat 2>/dev/null
   printf '@@mem\n'
-  grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo 2>/dev/null
+  grep -E '^(MemTotal|MemAvailable|Buffers|Cached|SReclaimable|Shmem|SwapTotal|SwapFree):' /proc/meminfo 2>/dev/null
   printf '@@load\n'
   cat /proc/loadavg 2>/dev/null
   printf '@@net\n'
@@ -133,7 +133,10 @@ while :; do
   df -kP -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs 2>/dev/null | tail -n +2
   if command -v nvidia-smi >/dev/null 2>&1; then
     printf '@@gpu\n'
-    nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv,noheader,nounits 2>/dev/null
+    # Extra columns go after the original seven so older parsers keep reading them. A driver that
+    # rejects a field rejects the whole query, hence the fallback to the original one.
+    nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,fan.speed,uuid --format=csv,noheader,nounits 2>/dev/null \
+      || nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv,noheader,nounits 2>/dev/null
   fi
   printf '@@runner\n'
   ps -eo etimes=,args= 2>/dev/null | awk '/Runner\.(Listener|Worker)/ && !/awk/ {print $1, $2}'
@@ -148,6 +151,18 @@ while :; do
       printf '@@units\n'
       systemctl list-units --failed --plain --no-legend --no-pager 2>/dev/null
     fi
+    if command -v nvidia-smi >/dev/null 2>&1; then
+      printf '@@gpuproc\n'
+      nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader,nounits 2>/dev/null
+    fi
+    # Largest resident sets; sort(1) rather than ps --sort, which busybox ps lacks.
+    printf '@@topmem\n'
+    # Grouped by command name ("rss count pid name"): eight copies of one tool are one row, not
+    # the whole list. pid is the largest member's. RSS sums double-count shared pages.
+    ps -eo rss=,pid=,comm= 2>/dev/null | awk '
+      { n = $0; sub(/^ *[0-9]+ +[0-9]+ +/, "", n); if (n == "") next
+        s[n] += $1; c[n]++; if (!(n in m) || $1 > m[n]) { m[n] = $1; p[n] = $2 } }
+      END { for (n in s) print s[n], c[n], p[n], n }' | sort -rn | head -n 8
     ci_jobs
   fi
   printf '@@end\n'

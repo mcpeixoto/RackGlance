@@ -44,9 +44,31 @@ public struct CPUCounters: Hashable, Sendable {
 
 public struct MemInfo: Hashable, Sendable {
     public var totalKB, availableKB, swapTotalKB, swapFreeKB: UInt64
-    public init(totalKB: UInt64, availableKB: UInt64, swapTotalKB: UInt64, swapFreeKB: UInt64) {
+    /// nil when the collector predates these keys (or the kernel lacks them).
+    public var buffersKB, cachedKB, sReclaimableKB, shmemKB: UInt64?
+    public init(totalKB: UInt64, availableKB: UInt64, swapTotalKB: UInt64, swapFreeKB: UInt64,
+                buffersKB: UInt64? = nil, cachedKB: UInt64? = nil, sReclaimableKB: UInt64? = nil, shmemKB: UInt64? = nil) {
         self.totalKB = totalKB; self.availableKB = availableKB; self.swapTotalKB = swapTotalKB; self.swapFreeKB = swapFreeKB
+        self.buffersKB = buffersKB; self.cachedKB = cachedKB; self.sReclaimableKB = sReclaimableKB; self.shmemKB = shmemKB
     }
+
+    public var totalBytes: Double { Double(totalKB) * 1024 }
+    /// What `free` calls used since procps 4: everything the kernel could not hand out right now.
+    public var usedBytes: Double { Double(totalKB.saturatingSub(availableKB)) * 1024 }
+    public var availableBytes: Double { Double(min(availableKB, totalKB)) * 1024 }
+    /// `free`'s buff/cache column: buffers + page cache + reclaimable slab. Shmem lives in the page
+    /// cache but cannot be dropped, so it is left out, as procps does for "cached". nil on old frames.
+    public var cacheBytes: Double? {
+        guard let cachedKB else { return nil }
+        let cached = (cachedKB + (sReclaimableKB ?? 0)).saturatingSub(shmemKB ?? 0)
+        return Double(cached + (buffersKB ?? 0)) * 1024
+    }
+    public var swapTotalBytes: Double { Double(swapTotalKB) * 1024 }
+    public var swapUsedBytes: Double { Double(swapTotalKB.saturatingSub(swapFreeKB)) * 1024 }
+}
+
+private extension UInt64 {
+    func saturatingSub(_ other: UInt64) -> UInt64 { self > other ? self - other : 0 }
 }
 
 public struct LoadAvg: Hashable, Sendable {
@@ -87,10 +109,55 @@ public struct GPUStat: Hashable, Sendable {
     public var memoryTotalMB: Double?
     public var temperatureC: Double?
     public var powerW: Double?
-    public init(index: Int, name: String, utilization: Double?, memoryUsedMB: Double?, memoryTotalMB: Double?, temperatureC: Double?, powerW: Double?) {
+    public var powerLimitW: Double?
+    public var fanPercent: Double?
+    /// Links compute processes to their card; nil from collectors before 0.4.
+    public var uuid: String?
+    public init(index: Int, name: String, utilization: Double?, memoryUsedMB: Double?, memoryTotalMB: Double?, temperatureC: Double?, powerW: Double?,
+                powerLimitW: Double? = nil, fanPercent: Double? = nil, uuid: String? = nil) {
         self.index = index; self.name = name; self.utilization = utilization; self.memoryUsedMB = memoryUsedMB
         self.memoryTotalMB = memoryTotalMB; self.temperatureC = temperatureC; self.powerW = powerW
+        self.powerLimitW = powerLimitW; self.fanPercent = fanPercent; self.uuid = uuid
     }
+
+    /// "GTX 1660 Ti" from "NVIDIA GeForce GTX 1660 Ti": the vendor prefix is the same on every card.
+    public var shortName: String {
+        var n = name
+        for prefix in ["NVIDIA GeForce ", "NVIDIA ", "GeForce "] where n.hasPrefix(prefix) {
+            n = String(n.dropFirst(prefix.count))
+            break
+        }
+        return n.isEmpty ? name : n
+    }
+
+    public var memoryFraction: Double? {
+        guard let used = memoryUsedMB, let total = memoryTotalMB, total > 0 else { return nil }
+        return used / total
+    }
+}
+
+/// One process holding GPU memory, from `nvidia-smi --query-compute-apps`.
+public struct GPUProcess: Hashable, Sendable {
+    public var gpuUUID: String
+    public var pid: Int
+    public var name: String
+    public var usedMemoryMB: Double?
+    public init(gpuUUID: String, pid: Int, name: String, usedMemoryMB: Double?) {
+        self.gpuUUID = gpuUUID; self.pid = pid; self.name = name; self.usedMemoryMB = usedMemoryMB
+    }
+}
+
+/// One of the largest commands by resident memory, from `ps -eo rss,pid,comm` grouped by name.
+/// `count` processes share the name; `pid` is the largest one's; `rssKB` is their sum.
+public struct TopProcess: Hashable, Sendable {
+    public var pid: Int
+    public var name: String
+    public var rssKB: UInt64
+    public var count: Int
+    public init(pid: Int, name: String, rssKB: UInt64, count: Int = 1) {
+        self.pid = pid; self.name = name; self.rssKB = rssKB; self.count = count
+    }
+    public var rssBytes: Double { Double(rssKB) * 1024 }
 }
 
 /// A GitHub Actions self-hosted runner. A runner with a Runner.Worker process is running a job.
@@ -139,13 +206,17 @@ public struct Snapshot: Sendable {
     public var failedUnits: [FailedUnit]?
     /// Runner identities and jobs; nil on fast ticks and on hosts without runners.
     public var ci: CIStatus?
+    /// Slow-tick process lists; nil when the section is absent (fast ticks, hosts without nvidia-smi).
+    public var gpuProcesses: [GPUProcess]?
+    public var topMemory: [TopProcess]?
     public init(timestamp: Date, host: HostInfo? = nil, cpu: CPUCounters? = nil, mem: MemInfo? = nil, load: LoadAvg? = nil,
                 net: [NetCounters] = [], diskIO: [DiskIOCounters] = [], filesystems: [Filesystem] = [], gpus: [GPUStat] = [],
                 runners: [RunnerStatus] = [], containers: [Container]? = nil, failedUnits: [FailedUnit]? = nil,
-                ci: CIStatus? = nil) {
+                ci: CIStatus? = nil, gpuProcesses: [GPUProcess]? = nil, topMemory: [TopProcess]? = nil) {
         self.timestamp = timestamp; self.host = host; self.cpu = cpu; self.mem = mem; self.load = load; self.net = net
         self.diskIO = diskIO; self.filesystems = filesystems; self.gpus = gpus; self.runners = runners
         self.containers = containers; self.failedUnits = failedUnits; self.ci = ci
+        self.gpuProcesses = gpuProcesses; self.topMemory = topMemory
     }
 }
 
@@ -156,6 +227,12 @@ public enum MetricKey: String, CaseIterable, Codable, Sendable {
     case cpuPercent, memPercent, swapPercent, load1, load5, load15, loadPerCore
     case netRxBps, netTxBps, diskReadBps, diskWriteBps, diskUsedMaxPercent
     case gpuPercent, gpuMemPercent, gpuTempC, runnersBusy
+    /// Absolute sizes for the GB charts. Used memory needs no key: it is memPercent of the total.
+    /// GPU memory is summed over all cards, which gpuMemPercent (the fullest card) cannot give.
+    case memCacheBytes, gpuMemUsedMB
+
+    /// Keys offered for alert rules. Byte counts depend on the machine, so percentages cover them.
+    public static let alertable: [MetricKey] = allCases.filter { ![.memCacheBytes, .gpuMemUsedMB].contains($0) }
 }
 
 public struct MetricSample: Hashable, Sendable {

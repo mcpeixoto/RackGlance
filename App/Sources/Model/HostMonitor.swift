@@ -28,6 +28,11 @@ final class HostMonitor: Identifiable {
     private(set) var recent: [MetricSample] = []
     private(set) var filesystems: [Filesystem] = []
     private(set) var gpus: [GPUStat] = []
+    private(set) var mem: MemInfo?
+    /// From the last slow tick: largest processes by RSS, and processes holding GPU memory.
+    private(set) var topMemory: [TopProcess] = []
+    private(set) var gpuProcesses: [GPUProcess] = []
+    private(set) var processesReceivedAt: Date?
     private(set) var runners: [RunnerStatus] = []
     private(set) var containers: [Container] = []
     private(set) var failedUnits: [FailedUnit] = []
@@ -122,6 +127,12 @@ final class HostMonitor: Identifiable {
         if let host = snapshot.host { info = host }
         filesystems = snapshot.filesystems
         gpus = snapshot.gpus
+        if let m = snapshot.mem { mem = m }
+        if let t = snapshot.topMemory {
+            topMemory = t
+            processesReceivedAt = Date()
+        }
+        if let g = snapshot.gpuProcesses { gpuProcesses = g }
         runners = snapshot.runners
         if let c = snapshot.containers { containers = c }
         if let f = snapshot.failedUnits { failedUnits = f }

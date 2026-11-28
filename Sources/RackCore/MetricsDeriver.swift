@@ -12,6 +12,7 @@ public enum MetricsDeriver {
             v[.swapPercent] = mem.swapTotalKB > 0
                 ? clampPercent(100 * (1 - Double(mem.swapFreeKB) / Double(mem.swapTotalKB)))
                 : 0
+            if let cache = mem.cacheBytes { v[.memCacheBytes] = cache }
         }
         if let load = current.load {
             v[.load1] = load.one; v[.load5] = load.five; v[.load15] = load.fifteen
@@ -24,6 +25,8 @@ public enum MetricsDeriver {
             return 100 * used / total
         }
         if let m = gpuMem.max() { v[.gpuMemPercent] = m }
+        let gpuUsed = current.gpus.compactMap(\.memoryUsedMB)
+        if !gpuUsed.isEmpty { v[.gpuMemUsedMB] = gpuUsed.reduce(0, +) }
         if let t = current.gpus.compactMap(\.temperatureC).max() { v[.gpuTempC] = t }
         // A host without runners has nothing to chart; a constant 0 would only be noise.
         if !current.runners.isEmpty { v[.runnersBusy] = Double(current.runners.filter(\.busy).count) }

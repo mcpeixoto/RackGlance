@@ -14,7 +14,7 @@ struct AlertRuleRow: View {
         HStack(spacing: 6) {
             Toggle("Enabled", isOn: $rule.enabled).labelsHidden()
             Picker("Metric", selection: $rule.metric) {
-                ForEach(MetricKey.allCases, id: \.self) { Text(Notifier.label($0)).tag($0) }
+                ForEach(MetricKey.alertable, id: \.self) { Text(Notifier.label($0)).tag($0) }
             }
             .labelsHidden()
             .frame(width: 130)

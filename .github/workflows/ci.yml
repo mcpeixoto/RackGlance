@@ -20,5 +20,6 @@ jobs:
           brew install xcodegen
           xcodegen generate
           xcodebuild -project RackGlance.xcodeproj -scheme RackGlance -configuration Debug \
-            -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO | tail -20
-          test "${PIPESTATUS[0]}" -eq 0
+            -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E 'error:' build.log | sort -u; tail -20 build.log; exit 1; }
+          tail -5 build.log

@@ -6,7 +6,7 @@ import SwiftUI
 /// window can be captured with `screencapture -l` for docs and checks.
 ///
 /// `RACKGLANCE_SHOW_DETAIL=<host name>` opens that host's detail window too (case-insensitive),
-/// `RACKGLANCE_SHOW_DETAIL_TAB=<overview|containers|services|runners|disks>` picks its tab,
+/// `RACKGLANCE_SHOW_DETAIL_TAB=<overview|processes|containers|services|runners|disks>` picks its tab,
 /// `RACKGLANCE_SHOW_DETAIL_RANGE=<1h|24h|7d|30d>` its history range, and
 /// `RACKGLANCE_APPEARANCE=dark|light` forces the appearance for screenshots.
 /// `RACKGLANCE_GITHUB_QUEUE=1` polls the GitHub queue for this run without saving the setting,
