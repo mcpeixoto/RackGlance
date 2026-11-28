@@ -210,7 +210,25 @@ public enum FrameParser {
             rest = rest.drop(while: { $0 == " " || $0 == "\t" })
             rest = rest.drop(while: { $0 != " " && $0 != "\t" })
         }
-        return FailedUnit(unit: unit, description: rest.trimmingCharacters(in: .whitespaces))
+        return FailedUnit(unit: unescapeUnitName(unit), description: rest.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// systemd escapes bytes in unit names as `\xNN` (`mnt-Old\x2dDisk.mount`). Decode them so
+    /// alerts read like the mount path; invalid sequences are kept as they are.
+    static func unescapeUnitName(_ name: String) -> String {
+        guard name.contains("\\x") else { return name }
+        var bytes: [UInt8] = []
+        let u = Array(name.utf8)
+        var i = 0
+        while i < u.count {
+            if u[i] == UInt8(ascii: "\\"), i + 3 < u.count, u[i + 1] == UInt8(ascii: "x"),
+               let v = UInt8(String(decoding: u[(i + 2)...(i + 3)], as: UTF8.self), radix: 16) {
+                bytes.append(v); i += 4
+            } else {
+                bytes.append(u[i]); i += 1
+            }
+        }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     // MARK: - Values
