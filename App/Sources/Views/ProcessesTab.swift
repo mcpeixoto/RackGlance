@@ -15,6 +15,30 @@ private struct MemoryRow: Identifiable {
     }
 }
 
+/// Name plus "×N" when several processes share it. Separate views keep the Table builder small
+/// enough for older Swift type-checkers (Xcode 16 timed out on the inline version).
+private struct ProcessNameCell: View {
+    let row: MemoryRow
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(row.name).fontWeight(.medium).textSelection(.enabled)
+            if row.count > 1 {
+                Text("×\(row.count)").monospacedDigit().foregroundStyle(.secondary)
+                    .help("\(row.count) processes named \(row.name); memory is their total")
+            }
+        }
+    }
+}
+
+private struct ProcessPIDCell: View {
+    let row: MemoryRow
+    var body: some View {
+        let label = row.count > 1 ? "\(row.count) procs" : String(row.pid)
+        Text(label).monospacedDigit().foregroundStyle(.secondary)
+            .help(row.count > 1 ? "Largest: PID \(row.pid)" : "")
+    }
+}
+
 private struct GPUMemoryRow: Identifiable {
     let gpu: String
     let pid: Int
@@ -49,19 +73,8 @@ struct ProcessesTab: View {
                 section("Largest processes by memory", trailing: receivedAt.map { "Sampled \(Formatting.relative($0))" }) {
                     Table(topMemory.map { MemoryRow($0, totalBytes: mem?.totalBytes) }.sorted(using: memoryOrder),
                           sortOrder: $memoryOrder) {
-                        TableColumn("Process", value: \.name) { row in
-                            HStack(spacing: 6) {
-                                Text(row.name).fontWeight(.medium).textSelection(.enabled)
-                                if row.count > 1 {
-                                    Text("×\(row.count)").monospacedDigit().foregroundStyle(.secondary)
-                                        .help("\(row.count) processes named \(row.name); memory is their total")
-                                }
-                            }
-                        }
-                        TableColumn("PID", value: \.pid) { row in
-                            Text(row.count > 1 ? "\(row.count) procs" : String(row.pid)).monospacedDigit().foregroundStyle(.secondary)
-                                .help(row.count > 1 ? "Largest: PID \(row.pid)" : "")
-                        }
+                        TableColumn("Process", value: \.name) { row in ProcessNameCell(row: row) }
+                        TableColumn("PID", value: \.pid) { row in ProcessPIDCell(row: row) }
                             .width(70)
                         TableColumn("Memory", value: \.bytes) { row in
                             Text(Formatting.memory(row.bytes)).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
