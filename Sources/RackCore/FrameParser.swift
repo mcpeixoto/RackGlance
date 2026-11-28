@@ -43,6 +43,7 @@ public enum FrameParser {
         snap.runners = parseRunners(sections["runner"] ?? [])
         if let lines = sections["docker"] { snap.containers = parseContainers(lines, stats: sections["dockerstats"] ?? []) }
         if let lines = sections["units"] { snap.failedUnits = lines.compactMap(parseUnit) }
+        if let lines = sections["ci"] { snap.ci = parseCI(lines) }
         return snap
     }
 

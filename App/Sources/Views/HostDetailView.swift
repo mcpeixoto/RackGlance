@@ -50,7 +50,7 @@ struct HostDetailView: View {
                     ServicesTab(failedUnits: monitor?.failedUnits ?? [])
                         .tabItem { Text(DetailTab.services.title) }
                         .tag(DetailTab.services)
-                    RunnersTab(runners: monitor?.runners ?? [])
+                    RunnersTab(runners: monitor?.runners ?? [], ci: monitor?.ci, ciReceivedAt: monitor?.ciReceivedAt)
                         .tabItem { Text(DetailTab.runners.title) }
                         .tag(DetailTab.runners)
                     DisksTab(filesystems: monitor?.filesystems ?? [])

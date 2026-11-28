@@ -110,10 +110,24 @@ struct HostCardMetrics: View {
                     Badge(systemImage: "gearshape.2",
                           text: "\(busy) busy / \(monitor.runners.count) runners",
                           tint: busy > 0 ? .orange : .secondary,
-                          help: "\(busy) of \(monitor.runners.count) GitHub Actions runners are running a job")
+                          help: runnersHelp(busy: busy))
                 }
             }
         }
+    }
+
+    /// Names what the busy runners are doing, once the slow tick has said.
+    private func runnersHelp(busy: Int) -> String {
+        var text = "\(busy) of \(monitor.runners.count) GitHub Actions runners are running a job"
+        let jobs = monitor.ci?.running ?? []
+        guard !jobs.isEmpty else { return text }
+        let extra = Date().timeIntervalSince(monitor.ciReceivedAt ?? Date())
+        for job in jobs.sorted(by: { $0.elapsed > $1.elapsed }).prefix(12) {
+            text += "\n• " + CIJobLine.title(repo: job.repo, workflow: job.workflow, job: job.job)
+                + " (\(job.runner), \(Formatting.uptime(job.elapsed + max(0, extra))))"
+        }
+        if jobs.count > 12 { text += "\n… and \(jobs.count - 12) more" }
+        return text
     }
 
     private var gpuText: String {

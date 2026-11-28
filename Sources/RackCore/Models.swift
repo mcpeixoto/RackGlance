@@ -137,12 +137,15 @@ public struct Snapshot: Sendable {
     public var runners: [RunnerStatus]
     public var containers: [Container]?
     public var failedUnits: [FailedUnit]?
+    /// Runner identities and jobs; nil on fast ticks and on hosts without runners.
+    public var ci: CIStatus?
     public init(timestamp: Date, host: HostInfo? = nil, cpu: CPUCounters? = nil, mem: MemInfo? = nil, load: LoadAvg? = nil,
                 net: [NetCounters] = [], diskIO: [DiskIOCounters] = [], filesystems: [Filesystem] = [], gpus: [GPUStat] = [],
-                runners: [RunnerStatus] = [], containers: [Container]? = nil, failedUnits: [FailedUnit]? = nil) {
+                runners: [RunnerStatus] = [], containers: [Container]? = nil, failedUnits: [FailedUnit]? = nil,
+                ci: CIStatus? = nil) {
         self.timestamp = timestamp; self.host = host; self.cpu = cpu; self.mem = mem; self.load = load; self.net = net
         self.diskIO = diskIO; self.filesystems = filesystems; self.gpus = gpus; self.runners = runners
-        self.containers = containers; self.failedUnits = failedUnits
+        self.containers = containers; self.failedUnits = failedUnits; self.ci = ci
     }
 }
 

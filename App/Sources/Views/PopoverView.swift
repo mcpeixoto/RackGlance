@@ -7,6 +7,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 8) {
             PopoverHeader()
             FiringAlertsList()
+            CIJobsRow()
             if model.hosts.isEmpty {
                 EmptyHostsView()
             } else {

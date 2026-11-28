@@ -31,6 +31,10 @@ final class HostMonitor: Identifiable {
     private(set) var runners: [RunnerStatus] = []
     private(set) var containers: [Container] = []
     private(set) var failedUnits: [FailedUnit] = []
+    /// From the last slow tick; nil until one arrives or on hosts without runners.
+    private(set) var ci: CIStatus?
+    /// When `ci` arrived, so running jobs' elapsed time can keep counting between slow ticks.
+    private(set) var ciReceivedAt: Date?
 
     @ObservationIgnored private let session: SSHSession
     @ObservationIgnored private let store: MetricStore?
@@ -121,6 +125,13 @@ final class HostMonitor: Identifiable {
         runners = snapshot.runners
         if let c = snapshot.containers { containers = c }
         if let f = snapshot.failedUnits { failedUnits = f }
+        if let c = snapshot.ci {
+            ci = c
+            ciReceivedAt = Date()
+        } else if snapshot.containers != nil || snapshot.failedUnits != nil, snapshot.runners.isEmpty {
+            // A slow tick without @@ci means the runners are gone.
+            ci = nil
+        }
 
         latest = sample
         recent.append(sample)
