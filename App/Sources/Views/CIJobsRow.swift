@@ -17,7 +17,7 @@ struct CIJobsRow: View {
                 let now = context.date
                 VStack(alignment: .leading, spacing: 6) {
                     header(running: running.count, queued: queueOn ? queued.count : nil,
-                           oldest: queued.compactMap { $0.waiting(now: now) }.max())
+                           oldest: queued.compactMap { $0.waiting(now: now) }.max(), paused: queueOn && queuePaused)
                     if expanded {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 8) {
@@ -38,9 +38,14 @@ struct CIJobsRow: View {
         }
     }
 
-    private func header(running: Int, queued: Int?, oldest: TimeInterval?) -> some View {
+    private var queuePaused: Bool {
+        if case .paused = model.queue.status { return true }
+        return false
+    }
+
+    private func header(running: Int, queued: Int?, oldest: TimeInterval?, paused: Bool) -> some View {
         let level = oldest.map(CIText.waitLevel) ?? .normal
-        let summary = CIText.summary(running: running, queued: queued, oldestWait: oldest)
+        let summary = CIText.summary(running: running, queued: queued, oldestWait: oldest, queuePaused: paused)
         return Button {
             expanded.toggle()
         } label: {
@@ -169,6 +174,8 @@ enum QueueStatusText {
         case .ghMissing: return GitHubCLIError.notInstalled.message
         case .notLoggedIn: return GitHubCLIError.notAuthenticated.message
         case .noRepos: return "No repository runners reported yet."
+        case .otherInstance: return "Another RackGlance instance is polling."
+        case .paused(_, let until): return "Paused until \(Formatting.clockTime(until)) to spare your GitHub API limit."
         case .watching: return queue.lastError
         }
     }

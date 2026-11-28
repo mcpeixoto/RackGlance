@@ -371,6 +371,13 @@ public enum CIText {
         return parts.joined(separator: " · ")
     }
 
+    /// The same line while the queue poll is paused: the last known count, marked as such.
+    /// "CI · 3 running · 2 queued · queue paused".
+    public static func summary(running: Int, queued: Int?, oldestWait: TimeInterval?, queuePaused: Bool) -> String {
+        let line = summary(running: running, queued: queued, oldestWait: oldestWait)
+        return queuePaused ? line + " · queue paused" : line
+    }
+
     /// Queue waits above 5 minutes warn, above 15 are critical.
     public static func waitLevel(_ seconds: TimeInterval) -> UsageLevel {
         if seconds > 15 * 60 { return .critical }

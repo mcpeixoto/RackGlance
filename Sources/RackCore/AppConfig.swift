@@ -8,17 +8,27 @@ public enum MenuBarStyle: String, Codable, Sendable, CaseIterable {
 public struct GitHubQueueConfig: Codable, Sendable, Equatable {
     public var enabled: Bool
     public var intervalSeconds: Int
-    public init(enabled: Bool = false, intervalSeconds: Int = 60) { self.enabled = enabled; self.intervalSeconds = intervalSeconds }
+    /// Seconds between polls when the config does not say.
+    public static let defaultInterval = 60
+    /// The poller never runs faster than this, whatever the config says. Since 0.4.1 the real
+    /// bound on spend is `GitHubBudget` (hourly cap, pause when the account runs low, free 304s).
+    public static let minimumInterval = 60
+
+    public init(enabled: Bool = false, intervalSeconds: Int = defaultInterval) {
+        self.enabled = enabled; self.intervalSeconds = intervalSeconds
+    }
 
     private enum CodingKeys: String, CodingKey { case enabled, intervalSeconds }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? false
-        intervalSeconds = (try? c.decodeIfPresent(Int.self, forKey: .intervalSeconds)) ?? 60
+        intervalSeconds = (try? c.decodeIfPresent(Int.self, forKey: .intervalSeconds)) ?? Self.defaultInterval
     }
 
     /// Below 15 s a few repos would burn through the API rate limit.
     public var effectiveInterval: Int { max(15, intervalSeconds) }
+    /// What the poller actually uses: never faster than `minimumInterval`.
+    public var pollInterval: Int { max(Self.minimumInterval, effectiveInterval) }
 }
 
 /// Everything the app persists besides metric history. Decoding is lenient so a config written

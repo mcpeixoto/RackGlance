@@ -9,7 +9,8 @@ import SwiftUI
 /// `RACKGLANCE_SHOW_DETAIL_TAB=<overview|processes|containers|services|runners|disks>` picks its tab,
 /// `RACKGLANCE_SHOW_DETAIL_RANGE=<1h|24h|7d|30d>` its history range, and
 /// `RACKGLANCE_APPEARANCE=dark|light` forces the appearance for screenshots.
-/// `RACKGLANCE_GITHUB_QUEUE=1` polls the GitHub queue for this run without saving the setting,
+/// `RACKGLANCE_GITHUB_QUEUE=1` polls the GitHub queue for this run without saving the setting
+/// (still within the request budget), `RACKGLANCE_GITHUB_QUEUE=0` keeps it off for this run,
 /// and `RACKGLANCE_EXPAND_CI=1` starts the popover's CI row expanded.
 @MainActor
 enum DebugSnapshot {

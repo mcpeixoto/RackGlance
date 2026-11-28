@@ -62,6 +62,17 @@ public enum Formatting {
         return "\(s / 86_400) d ago"
     }
 
+    /// "17:03" for a time today, "Sun 09:15" for another day: when a paused poll resumes.
+    public static func clockTime(_ date: Date, now: Date = Date(), timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = timeZone
+        f.dateFormat = calendar.isDate(date, inSameDayAs: now) ? "HH:mm" : "EEE HH:mm"
+        return f.string(from: date)
+    }
+
     /// Load averages: two decimals, "1.25".
     public static func load(_ value: Double) -> String {
         guard value.isFinite else { return placeholder }
