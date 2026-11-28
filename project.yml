@@ -16,7 +16,7 @@ targets:
   RackGlance:
     type: application
     platform: macOS
-    sources: [App/Sources, App/Resources]
+    sources: [App/Sources]
     dependencies:
       - package: RackGlanceKit
         product: RackCore
