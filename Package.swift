@@ -15,6 +15,6 @@ let package = Package(
         .target(name: "RackSSH", dependencies: ["RackCore"]),
         .testTarget(name: "RackCoreTests", dependencies: ["RackCore"]),
         .testTarget(name: "RackStoreTests", dependencies: ["RackStore"]),
-        .testTarget(name: "RackSSHTests", dependencies: ["RackSSH"]),
+        .testTarget(name: "RackSSHTests", dependencies: ["RackSSH"], exclude: ["fake-ssh.sh"]),
     ]
 )
