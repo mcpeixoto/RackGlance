@@ -39,14 +39,25 @@ xcodegen generate >/dev/null
 xcodebuild -project RackGlance.xcodeproj -scheme RackGlance -configuration Release \
   -destination 'generic/platform=macOS' -derivedDataPath "$WORK/dd" \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="$TEAM" \
-  OTHER_CODE_SIGN_FLAGS=--timestamp ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build -quiet
+  CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS=--timestamp ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build -quiet
 APP="$WORK/dd/Build/Products/Release/RackGlance.app"
 codesign --verify --strict --deep "$APP"
+# Notarization rejects get-task-allow, which Xcode injects unless told not to.
+if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q get-task-allow; then
+  fail "Build carries get-task-allow; notarization would reject it."
+fi
 
 step "Notarizing"
 ditto -c -k --keepParent "$APP" "$WORK/notarize.zip"
-xcrun notarytool submit "$WORK/notarize.zip" --key "$ASC_KEY" --key-id "$ASC_KEY_ID" \
-  --issuer "$ASC_ISSUER_ID" --wait --timeout 30m
+# notarytool exits 0 even when the submission is Invalid, so read the verdict.
+NOTARY_OUT=$(xcrun notarytool submit "$WORK/notarize.zip" --key "$ASC_KEY" --key-id "$ASC_KEY_ID" \
+  --issuer "$ASC_ISSUER_ID" --wait --timeout 30m 2>&1) || true
+echo "$NOTARY_OUT"
+if ! printf '%s\n' "$NOTARY_OUT" | grep -q 'status: Accepted'; then
+  ID=$(printf '%s\n' "$NOTARY_OUT" | awk '/^  id:/{print $2; exit}')
+  [ -n "$ID" ] && xcrun notarytool log "$ID" --key "$ASC_KEY" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" || true
+  fail "Notarization was not accepted."
+fi
 xcrun stapler staple "$APP"
 spctl -a -vv -t exec "$APP"
 
