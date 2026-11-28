@@ -1,0 +1,82 @@
+@@begin 1795867625
+@@host
+Linux gamingmachine 5.4.0-216-generic x86_64
+6
+2832.28 13975.70
+@@stat
+cpu  156747 311 71590 1406980 46065 0 16958 0 0 0
+@@mem
+MemTotal:        8117700 kB
+MemAvailable:    6062292 kB
+SwapTotal:       2097148 kB
+SwapFree:        2079996 kB
+@@load
+1.02 1.45 1.36 1/588 154306
+@@net
+    lo: 2806975   16419    0    0    0     0          0         0  2806975   16419    0    0    0     0       0          0
+  tun0:       0       0    0    0    0     0          0         0   199998    1162    0    0    0     0       0          0
+enp2s0: 4359190463 3048075    0   94    0     0          0      1291 79270009  811427    0    0    0     0       0          0
+docker0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+@@diskio
+sda 14826 8
+sdc 16851142 53297058
+sde 0 0
+sdb 120 0
+sdd 38906 0
+@@df
+/dev/sdc5        229122412 139753416  77657408      65% /
+/dev/sdc1           523248         4    523244       1% /boot/efi
+/dev/sda1        960310988 579282348 332174216      64% /mnt/Toshiba-One
+@@gpu
+0, NVIDIA GeForce GTX 760, [N/A], 57, 1998, 32, [N/A]
+@@runner
+@@units
+mnt-Old\x2dDisk.mount       loaded failed failed /mnt/Old-Disk
+fail2ban.service            loaded failed failed Fail2Ban Service
+fwupd-refresh.service       loaded failed failed Refresh fwupd metadata and update motd
+fwupd.service               loaded failed failed Firmware update daemon
+haveged.service             loaded failed failed Entropy Daemon based on the HAVEGE algorithm
+syncthing.service  loaded failed failed Syncthing - Open Source Continuous File Synchronization for sncthing
+syncthing.service loaded failed failed Syncthing - Open Source Continuous File Synchronization for syncthing
+@@end
+@@begin 1795867627
+@@host
+Linux gamingmachine 5.4.0-216-generic x86_64
+6
+2834.65 13989.14
+@@stat
+cpu  156768 312 71616 1408332 46078 0 16960 0 0 0
+@@mem
+MemTotal:        8117700 kB
+MemAvailable:    6057104 kB
+SwapTotal:       2097148 kB
+SwapFree:        2079996 kB
+@@load
+1.01 1.45 1.36 1/588 154373
+@@net
+    lo: 2816883   16495    0    0    0     0          0         0  2816883   16495    0    0    0     0       0          0
+  tun0:       0       0    0    0    0     0          0         0   200702    1166    0    0    0     0       0          0
+enp2s0: 4359203772 3048191    0   94    0     0          0      1291 79293280  811570    0    0    0     0       0          0
+docker0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+@@diskio
+sda 14826 8
+sdc 16932406 53297058
+sde 0 0
+sdb 120 0
+sdd 38906 0
+@@df
+/dev/sdc5        229122412 139753420  77657404      65% /
+/dev/sdc1           523248         4    523244       1% /boot/efi
+/dev/sda1        960310988 579282348 332174216      64% /mnt/Toshiba-One
+@@gpu
+0, NVIDIA GeForce GTX 760, [N/A], 57, 1998, 32, [N/A]
+@@runner
+@@units
+mnt-Old\x2dDisk.mount       loaded failed failed /mnt/Old-Disk
+fail2ban.service            loaded failed failed Fail2Ban Service
+fwupd-refresh.service       loaded failed failed Refresh fwupd metadata and update motd
+fwupd.service               loaded failed failed Firmware update daemon
+haveged.service             loaded failed failed Entropy Daemon based on the HAVEGE algorithm
+syncthing.service  loaded failed failed Syncthing - Open Source Continuous File Synchronization for sncthing
+syncthing.service loaded failed failed Syncthing - Open Source Continuous File Synchronization for syncthing
+@@end

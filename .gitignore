@@ -5,3 +5,4 @@ DerivedData/
 .swiftpm/
 .claude/worktrees/
 .claude/settings.local.json
+App/Info.plist
