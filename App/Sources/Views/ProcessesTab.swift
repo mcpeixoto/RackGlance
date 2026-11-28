@@ -122,7 +122,10 @@ struct ProcessesTab: View {
     /// The lists are short (eight rows at most for memory), so each table is as tall as its rows
     /// instead of padding the tab with empty stripes. Title, header and rows of 24 pt.
     private static func tableHeight(rows: Int) -> CGFloat {
-        CGFloat(28 + 30 + 24 * max(rows, 1) + 6)
+        // Typed steps: the one-line integer literal sum timed out Xcode 16's type-checker.
+        let chrome: CGFloat = 28 + 30 + 6
+        let rowHeight: CGFloat = 24
+        return chrome + rowHeight * CGFloat(max(rows, 1))
     }
 
     private func section<Content: View>(_ title: String, trailing: String? = nil,
