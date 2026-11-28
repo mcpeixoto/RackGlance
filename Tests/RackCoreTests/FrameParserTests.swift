@@ -102,7 +102,7 @@ import Testing
 
     let units = try #require(s.failedUnits)
     #expect(units.count == 7)
-    #expect(units[0] == FailedUnit(unit: "mnt-Old\\x2dDisk.mount", description: "/mnt/Old-Disk"))
+    #expect(units[0] == FailedUnit(unit: "mnt-Old-Disk.mount", description: "/mnt/Old-Disk"))
     #expect(units[5].description == "Syncthing - Open Source Continuous File Synchronization for sncthing")
 }
 
@@ -215,4 +215,12 @@ func rejectsBadByteSizes(text: String) {
     for end in stride(from: 0, through: bytes.count, by: 3) {
         _ = FrameParser.parse(String(decoding: bytes[..<end], as: UTF8.self))
     }
+}
+
+@Test func unitNamesAreUnescaped() {
+    #expect(FrameParser.unescapeUnitName(#"mnt-Old\x2dDisk.mount"#) == "mnt-Old-Disk.mount")
+    #expect(FrameParser.unescapeUnitName("fail2ban.service") == "fail2ban.service")
+    #expect(FrameParser.unescapeUnitName(#"bad\xZZ.service"#) == #"bad\xZZ.service"#)
+    let frame = "@@begin 1\n@@units\nmnt-Old\\x2dDisk.mount loaded failed failed /mnt/Old-Disk\n@@end"
+    #expect(FrameParser.parse(frame)?.failedUnits?.first?.unit == "mnt-Old-Disk.mount")
 }

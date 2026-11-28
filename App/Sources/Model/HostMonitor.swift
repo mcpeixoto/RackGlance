@@ -93,7 +93,8 @@ final class HostMonitor: Identifiable {
         }
     }
 
-    private func setState(_ newState: HostState) {
+    private func setState(_ reported: HostState) {
+        let newState = visibleState(current: state, reported: reported)
         if newState == .up { lastError = nil }
         // Rates across an outage would average over the gap and look like a dip or spike.
         if newState != .up { previous = nil }
