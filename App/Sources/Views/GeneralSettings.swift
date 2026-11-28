@@ -17,7 +17,7 @@ struct GeneralSettings: View {
                                                     set: { model.setLaunchAtLogin($0) }))
             Toggle("Show GitHub Actions queue (uses gh CLI)",
                    isOn: Binding(get: { model.config.githubQueue.enabled }, set: { model.setGitHubQueueEnabled($0) }))
-                .help("Every \(model.config.githubQueue.effectiveInterval) s, asks GitHub through your gh CLI which jobs are waiting for a runner in the repositories your runners belong to. RackGlance stores no token.")
+                .help("Asks GitHub through your gh CLI which jobs are waiting for a runner in the repositories your runners belong to: busy repositories every \(model.config.githubQueue.pollInterval) s, idle ones about every 15 minutes. It makes at most \(GitHubBudget.defaultHourlyCap) counted API requests an hour (unchanged answers are free) and pauses while fewer than \(GitHubBudget.defaultPauseBelow) are left on your account. RackGlance stores no token.")
             if model.queueEnabled {
                 QueueSettingsStatus(queue: model.queue)
             }
@@ -53,6 +53,10 @@ private struct QueueSettingsStatus: View {
                 Text("Organisation runners not watched: \(queue.unsupportedOrgs.joined(separator: ", "))")
                     .foregroundStyle(.secondary)
             }
+            if queue.isRunning, queue.spentLastHour > 0 {
+                Text("\(queue.spentLastHour) of \(queue.hourlyCap) API requests used in the last hour")
+                    .foregroundStyle(.secondary)
+            }
             if case .watching = queue.status, let error = queue.lastError {
                 Text("Last error: \(error)").foregroundStyle(.orange)
             }
@@ -68,6 +72,13 @@ private struct QueueSettingsStatus: View {
         case .ghMissing: GitHubCLIError.notInstalled.message
         case .notLoggedIn: GitHubCLIError.notAuthenticated.message
         case .noRepos: "No repository runners reported by your hosts yet."
+        case .otherInstance: "Another RackGlance instance is polling."
+        case .paused(let reason, let until):
+            switch reason {
+            case .quotaLow: "Paused: GitHub API budget low, resumes \(Formatting.clockTime(until))"
+            case .ownCap: "Paused: hourly request cap reached, resumes \(Formatting.clockTime(until))"
+            case .backingOff: "Paused: GitHub asked to slow down, resumes \(Formatting.clockTime(until))"
+            }
         case .watching(let n):
             "Watching \(Formatting.count(n, "repository", "repositories"))"
                 + (queue.lastPoll.map { ", checked " + Formatting.relative($0) } ?? "")
@@ -78,6 +89,7 @@ private struct QueueSettingsStatus: View {
         switch queue.status {
         case .watching: queue.lastError == nil ? "checkmark.circle" : "exclamationmark.triangle"
         case .ghMissing, .notLoggedIn: "exclamationmark.triangle"
+        case .paused: "pause.circle"
         default: "clock"
         }
     }

@@ -56,12 +56,32 @@ asked of GitHub for that part.
 
 Queued jobs are only visible through the GitHub API. Turn on Settings → General → "Show
 GitHub Actions queue (uses gh CLI)" and RackGlance calls your own
-[`gh`](https://cli.github.com) every 60 seconds, for each repository a runner is registered
-to: `gh api repos/<repo>/actions/runs?status=queued`, then the jobs of each queued run. It
+[`gh`](https://cli.github.com) for the repositories your runners are registered to:
+`gh api repos/<repo>/actions/runs?status=queued`, then the jobs of each queued run. It
 needs `gh auth login` done once, and runs at most four `gh` processes at a time. Runners
 registered to an organisation are listed in Settings but their queue is not polled. A queued
 job whose labels name a host (or the prefix of its runner names, such as `buildbox` for
 `buildbox-2`) shows that host as its likely target.
+
+These calls come out of the same 5,000-requests-an-hour REST limit as everything else you
+do with `gh`, so the poll is kept small:
+
+- Busy repositories (a job running or finished in the last two hours, or one queued last
+  time) are asked every interval, 60 seconds by default. Idle ones are asked a few at a
+  time, so each comes round about every 15 minutes. One cycle makes at most 20 requests.
+- Every request carries the ETag of the previous answer. GitHub answers an unchanged list
+  with `304 Not Modified`, which does not count against the limit, and an idle repository's
+  queue rarely changes.
+- RackGlance makes at most 300 counted requests in any hour, and pauses entirely while fewer
+  than 1,500 are left on your account, until the limit resets (Settings shows when). It
+  reads `gh api rate_limit`, which is free, before its first request and every 10 minutes.
+  Retry-After and secondary rate limits (403/429) are honoured.
+- Only one RackGlance process per user polls; a second copy shows "Another RackGlance
+  instance is polling".
+
+Worst case is therefore 300 counted requests an hour, 6% of the limit. With 60 watched
+repositories and a handful busy, a cycle is about 13 runs requests, nearly all of them free
+304s, plus one jobs request per queued run.
 
 ## How it works
 
@@ -103,8 +123,8 @@ Settings writes `config.json`; you can also edit it while the app is closed.
 ```
 
 `interval` is seconds between samples. Docker and systemd are read every `slowEvery`
-samples because `docker stats` is slow on hosts with many containers. `githubQueue` turns the queue poll on and sets its interval (15 s minimum;
-it backs off up to 15 minutes on errors and rate limits). Omit `hostID` in a
+samples because `docker stats` is slow on hosts with many containers. `githubQueue` turns the queue poll on and sets its interval for busy repositories (60 s by default and minimum;
+shorter values are raised to 60; it backs off up to 15 minutes on errors and rate limits). Omit `hostID` in a
 rule to apply it to every host. Metric names are listed in
 [`Models.swift`](Sources/RackCore/Models.swift) (`MetricKey`).
 
@@ -119,7 +139,8 @@ xcodegen generate && open RackGlance.xcodeproj
 `RACKGLANCE_SHOW_POPOVER=1` opens the popover in a normal window as well, and
 `RACKGLANCE_SHOW_DETAIL=<host name>` opens that host's detail window. Both help when taking
 screenshots. `RACKGLANCE_GITHUB_QUEUE=1` turns the queue on for that run only, without
-saving it, and `RACKGLANCE_EXPAND_CI=1` opens the CI row expanded.
+saving it (the request budget above still applies), `RACKGLANCE_GITHUB_QUEUE=0` keeps it off
+for that run whatever the setting says, and `RACKGLANCE_EXPAND_CI=1` opens the CI row expanded.
 
 ## Roadmap
 

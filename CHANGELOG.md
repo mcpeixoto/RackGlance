@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.1
+
+- Fixed: the GitHub queue could exhaust your GitHub API rate limit. It asked about every
+  repository a runner serves every minute, one request per repository plus one per queued run,
+  which with ~60 repositories used all 5,000 requests an hour and broke `gh` for everything
+  else. Now:
+  - conditional requests with ETags, so an unchanged answer is a free `304 Not Modified`;
+  - at most 300 counted requests in any hour, and a full pause while fewer than 1,500 are left
+    on your account, until the limit resets ("Paused: GitHub API budget low, resumes 17:03" in
+    Settings, "queue paused" on the popover's CI row);
+  - busy repositories every interval, idle ones a few per cycle (each about every 15 minutes),
+    at most 20 requests per cycle;
+  - Retry-After and secondary rate limits (403/429) are honoured;
+  - only one RackGlance process per user polls (a lock file in Application Support);
+    `RACKGLANCE_GITHUB_QUEUE=0` forces the queue off for one run.
+- The queue polls at most every 60 s; shorter values in `config.json`
+  load unchanged and are raised to 60 s.
+
 ## 0.4.0
 
 - Memory in GB: host cards show "used / total GB" (percentage in the tooltip) and a swap line

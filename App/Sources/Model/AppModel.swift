@@ -47,10 +47,11 @@ final class AppModel {
         self.storeError = openError
 
         for host in config.hosts where host.enabled { startMonitor(for: host) }
-        queue = GitHubQueueMonitor(interval: config.githubQueue.effectiveInterval) { [weak self] in
-            self?.ciRunners ?? []
-        }
-        if queueEnabled { queue.start(interval: config.githubQueue.effectiveInterval) }
+        let lockPath = configStore.directory.appendingPathComponent("github-queue.lock").path
+        queue = GitHubQueueMonitor(interval: config.githubQueue.pollInterval, lockPath: lockPath,
+                                   runners: { [weak self] in self?.ciRunners ?? [] },
+                                   ciActivity: { [weak self] in self?.ciActivity ?? ([], []) })
+        if queueEnabled { queue.start(interval: config.githubQueue.pollInterval) }
         startMaintenance()
         startOutageClock()
         let events = SystemEvents(
@@ -161,15 +162,22 @@ final class AppModel {
         }
     }
 
-    /// Enabled in config, or for this process only via `RACKGLANCE_GITHUB_QUEUE=1`.
+    /// Running and recently finished jobs on every host, for picking the busy repositories.
+    var ciActivity: (running: [CIJob], finished: [CIFinishedJob]) {
+        let all = monitors.values.compactMap(\.ci)
+        return (all.flatMap(\.running), all.flatMap(\.finished))
+    }
+
+    /// Enabled in config; `RACKGLANCE_GITHUB_QUEUE=1` turns it on and `=0` off for this process only.
     var queueEnabled: Bool {
-        config.githubQueue.enabled || ProcessInfo.processInfo.environment["RACKGLANCE_GITHUB_QUEUE"] == "1"
+        GitHubQueueConfig.isEnabled(configured: config.githubQueue.enabled,
+                                    environment: ProcessInfo.processInfo.environment)
     }
 
     func setGitHubQueueEnabled(_ enabled: Bool) {
         config.githubQueue.enabled = enabled
         persist()
-        if queueEnabled { queue.start(interval: config.githubQueue.effectiveInterval) } else { queue.stop() }
+        if queueEnabled { queue.start(interval: config.githubQueue.pollInterval) } else { queue.stop() }
     }
 
     // MARK: - Settings
