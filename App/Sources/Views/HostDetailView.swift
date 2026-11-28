@@ -2,7 +2,7 @@ import SwiftUI
 import RackCore
 
 enum DetailTab: String, CaseIterable, Identifiable {
-    case overview, containers, services, runners, disks
+    case overview, processes, containers, services, runners, disks
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
 
@@ -41,9 +41,15 @@ struct HostDetailView: View {
                 HostDetailHeader(host: host, monitor: monitor, tab: tab, range: range)
                 Divider()
                 TabView(selection: tab) {
-                    OverviewTab(hostID: hostID, range: range.wrappedValue, interval: host.interval, cores: monitor?.info?.cores)
+                    OverviewTab(hostID: hostID, range: range.wrappedValue, interval: host.interval, cores: monitor?.info?.cores,
+                                memTotalBytes: monitor?.mem?.totalBytes,
+                                gpuMemTotalsMB: monitor?.gpus.compactMap(\.memoryTotalMB) ?? [])
                         .tabItem { Text(DetailTab.overview.title) }
                         .tag(DetailTab.overview)
+                    ProcessesTab(topMemory: monitor?.topMemory ?? [], gpuProcesses: monitor?.gpuProcesses ?? [],
+                                 gpus: monitor?.gpus ?? [], mem: monitor?.mem, receivedAt: monitor?.processesReceivedAt)
+                        .tabItem { Text(DetailTab.processes.title) }
+                        .tag(DetailTab.processes)
                     ContainersTab(containers: monitor?.containers ?? [])
                         .tabItem { Text(DetailTab.containers.title) }
                         .tag(DetailTab.containers)
@@ -131,9 +137,26 @@ private struct HostDetailHeader: View {
         let values = monitor?.state == .up ? monitor?.latest?.values ?? [:] : [:]
         return HStack(spacing: 14) {
             Reading(title: "CPU", value: values[.cpuPercent].map(Formatting.percent))
-            Reading(title: "Mem", value: values[.memPercent].map(Formatting.percent))
+            Reading(title: "Mem", value: memory(values))
+                .help(values[.memPercent].map { "\(Formatting.percent($0)) of memory in use" } ?? "")
+            if let gpus = monitor?.gpus, monitor?.state == .up {
+                ForEach(gpus, id: \.index) { gpu in
+                    if let used = gpu.memoryUsedMB, let total = gpu.memoryTotalMB {
+                        Reading(title: gpus.count > 1 ? "VRAM \(gpu.index)" : "VRAM",
+                                value: Formatting.memoryPair(used: used * 1_048_576, total: total * 1_048_576))
+                            .help(gpu.name)
+                    }
+                }
+            }
             Reading(title: "Load", value: values[.load1].map(Formatting.load))
         }
+    }
+
+    private func memory(_ values: [MetricKey: Double]) -> String? {
+        guard let mem = monitor?.mem, mem.totalKB > 0, !values.isEmpty else {
+            return values[.memPercent].map(Formatting.percent)
+        }
+        return Formatting.memoryPair(used: mem.usedBytes, total: mem.totalBytes)
     }
 
     /// Why there are no live readings.

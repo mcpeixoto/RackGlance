@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0
+
+- Memory in GB: host cards show "used / total GB" (percentage in the tooltip) and a swap line
+  when swap is in use; the detail header and the Memory chart are in GB, with the page cache
+  as a second series. Older history still shows, scaled from the stored percentage.
+- GPUs: one row per card on the host card (name, VRAM bar, utilisation, temperature, power;
+  fields an old driver reports as N/A are left out) instead of the GPU chip. The detail
+  header shows VRAM, and Overview has a GPU memory chart in GB.
+- Processes tab: used / cache / free breakdown, the eight largest commands by memory (processes with the same name summed, with a count) and the
+  processes holding GPU memory.
+- Collector: `@@mem` adds Buffers, Cached, SReclaimable and Shmem; `@@gpu` appends
+  power.limit, fan.speed and uuid after the original seven columns (falling back to the old
+  query on drivers that reject a field); new slow-tick sections `@@gpuproc` and `@@topmem`.
+  Old captures parse unchanged.
+- Alert rules no longer offer the new byte-count metrics; percentages cover them.
+
 ## 0.3.0
 
 - CI jobs: a collapsible "CI" row in the popover with running jobs per host and, opt-in,

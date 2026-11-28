@@ -10,14 +10,51 @@ struct HostCardMetrics: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             MetricBar(title: "CPU", percent: values[.cpuPercent])
-            MetricBar(title: "Memory", percent: values[.memPercent])
+            memoryRow
             MetricBar(title: "Disk", percent: values[.diskUsedMaxPercent])
+            ForEach(monitor.gpus, id: \.index) { GPURow(gpu: $0) }
             CPUSparkline(samples: monitor.recent)
                 .padding(.vertical, 1)
             loadRow
             ioRow
             badges
         }
+    }
+
+    // MARK: - Memory
+
+    @ViewBuilder
+    private var memoryRow: some View {
+        if let mem = monitor.mem, mem.totalKB > 0 {
+            MetricBar(title: "Memory", percent: values[.memPercent],
+                      value: Formatting.memoryPair(used: mem.usedBytes, total: mem.totalBytes),
+                      help: memoryHelp(mem))
+            // Swap in use is worth a line; an idle swap file is not.
+            if let swap = values[.swapPercent], swap >= 1, mem.swapTotalKB > 0 {
+                HStack(spacing: 4) {
+                    Text("Swap").foregroundStyle(.secondary)
+                    Text(Formatting.memoryPair(used: mem.swapUsedBytes, total: mem.swapTotalBytes))
+                        .monospacedDigit()
+                        .foregroundStyle(UsageLevel(percent: swap) == .normal ? Color.secondary : UsageLevel(percent: swap).color)
+                    Spacer()
+                }
+                .font(.caption)
+                .padding(.leading, 60)
+                .padding(.top, -3)
+                .help("Swap in use: \(Formatting.percent(swap)) of \(Formatting.memory(mem.swapTotalBytes))")
+                .accessibilityElement(children: .combine)
+            }
+        } else {
+            MetricBar(title: "Memory", percent: values[.memPercent])
+        }
+    }
+
+    private func memoryHelp(_ mem: MemInfo) -> String {
+        var lines = ["Used \(Formatting.memory(mem.usedBytes)) of \(Formatting.memory(mem.totalBytes))"
+            + (values[.memPercent].map { " (\(Formatting.percent($0)))" } ?? "")]
+        if let cache = mem.cacheBytes { lines.append("Cache \(Formatting.memory(cache)), freed on demand") }
+        lines.append("Available \(Formatting.memory(mem.availableBytes))")
+        return lines.joined(separator: "\n")
     }
 
     // MARK: - Load
@@ -86,12 +123,8 @@ struct HostCardMetrics: View {
         let running = monitor.containers.filter { $0.state == "running" }.count
         let unhealthy = monitor.containers.filter(\.isUnhealthy).count
         let busy = monitor.runners.filter(\.busy).count
-        let hasGPU = !monitor.gpus.isEmpty
-        if hasGPU || !monitor.containers.isEmpty || !monitor.failedUnits.isEmpty || !monitor.runners.isEmpty {
+        if !monitor.containers.isEmpty || !monitor.failedUnits.isEmpty || !monitor.runners.isEmpty {
             FlowLayout(spacing: 4, rowSpacing: 4) {
-                if hasGPU {
-                    Badge(systemImage: "cpu", text: gpuText, help: gpuHelp)
-                }
                 if !monitor.containers.isEmpty {
                     let allUp = running == monitor.containers.count && unhealthy == 0
                     Badge(systemImage: "shippingbox",
@@ -129,19 +162,54 @@ struct HostCardMetrics: View {
         if jobs.count > 12 { text += "\n… and \(jobs.count - 12) more" }
         return text
     }
+}
 
-    private var gpuText: String {
-        var parts: [String] = []
-        if let util = values[.gpuPercent] { parts.append(Formatting.percent(util)) }
-        if let temp = values[.gpuTempC] { parts.append(Formatting.temperature(temp)) }
-        return "GPU " + (parts.isEmpty ? Formatting.placeholder : parts.joined(separator: " · "))
+/// One GPU: its name with utilisation, temperature and power, then a VRAM bar. Old cards
+/// report some of these as N/A; those simply drop out.
+private struct GPURow: View {
+    let gpu: GPUStat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(gpu.shortName).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 4)
+                Text(stats.isEmpty ? Formatting.placeholder : stats.joined(separator: " · "))
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            MetricBar(title: "VRAM", percent: gpu.memoryFraction.map { $0 * 100 },
+                      value: vram, help: help)
+        }
+        .padding(.top, 2)
+        .help(help)
+        .accessibilityElement(children: .combine)
     }
 
-    private var gpuHelp: String {
-        let names = monitor.gpus.map(\.name).joined(separator: ", ")
-        var parts = ["GPU \(names)"]
-        if let util = values[.gpuPercent] { parts.append("utilisation \(Formatting.percent(util))") }
-        if let temp = values[.gpuTempC] { parts.append("temperature \(Formatting.temperature(temp))") }
-        return parts.joined(separator: ", ")
+    private var stats: [String] {
+        var parts: [String] = []
+        if let u = gpu.utilization { parts.append(Formatting.percent(u)) }
+        if let t = gpu.temperatureC { parts.append(Formatting.temperature(t)) }
+        if let p = gpu.powerW { parts.append(Formatting.watts(p)) }
+        return parts
+    }
+
+    private var vram: String? {
+        guard let used = gpu.memoryUsedMB, let total = gpu.memoryTotalMB else { return nil }
+        return Formatting.memoryPair(used: used * 1024 * 1024, total: total * 1024 * 1024)
+    }
+
+    private var help: String {
+        var lines = ["GPU \(gpu.index): \(gpu.name)"]
+        if let vram { lines.append("Memory \(vram)") }
+        if let u = gpu.utilization { lines.append("Utilisation \(Formatting.percent(u))") }
+        if let t = gpu.temperatureC { lines.append("Temperature \(Formatting.temperature(t))") }
+        if let p = gpu.powerW {
+            lines.append("Power \(Formatting.watts(p))" + (gpu.powerLimitW.map { " of \(Formatting.watts($0)) limit" } ?? ""))
+        }
+        if let f = gpu.fanPercent { lines.append("Fan \(Formatting.percent(f))") }
+        return lines.joined(separator: "\n")
     }
 }
