@@ -14,6 +14,8 @@ Download the latest `RackGlance-<version>.dmg` from [Releases](https://github.co
 open it and drag RackGlance to Applications. Or with Homebrew:
 
 ```bash
+brew tap mcpeixoto/tap
+brew trust --cask mcpeixoto/tap/rackglance   # Homebrew asks you to trust third-party casks
 brew install --cask mcpeixoto/tap/rackglance
 ```
 
