@@ -76,6 +76,14 @@ final class HostMonitor: Identifiable {
         Task { await session.resume() }
     }
 
+    /// "Retry now" in the popover: restart ssh immediately instead of waiting out the backoff.
+    /// The session resets its backoff whenever its loop restarts, so this is the same cheap
+    /// path a wake from sleep takes.
+    func retryNow() {
+        guard state != .up else { return }
+        resume()
+    }
+
     /// Network came back: only hosts that are failing need a nudge; a healthy stream is left alone.
     func resumeIfUnreachable() {
         guard state == .unreachable || state == .connecting else { return }

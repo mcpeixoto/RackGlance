@@ -10,6 +10,7 @@ struct PopoverView: View {
             if model.hosts.isEmpty {
                 EmptyHostsView()
             } else {
+                // Config order on purpose: cards that reshuffle as hosts flap are hard to find.
                 ScrollView {
                     VStack(spacing: 8) {
                         ForEach(model.hosts) { host in
@@ -17,13 +18,13 @@ struct PopoverView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 540)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: 640)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(12)
         .frame(width: 360)
-        .frame(maxHeight: 600)
         .background(.regularMaterial)
     }
 }
