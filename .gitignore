@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcodeproj/
+.swiftpm/
+.claude/worktrees/
+.claude/settings.local.json
