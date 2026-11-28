@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- CI jobs: a collapsible "CI" row in the popover with running jobs per host and, opt-in,
+  jobs queued on GitHub (via your `gh` CLI) with how long they have waited and the host
+  they will likely run on. Click a job to open its run.
+- Runners tab: running jobs, the last 15 finished jobs with result and duration, and the
+  repository each runner serves. The runners chip on a host card lists its running jobs.
+- Collector: new `@@ci` section on slow ticks, read from each runner's `.runner` file and
+  `_diag/Worker_*.log`; the `@@runner` section is unchanged.
+- Config: `githubQueue { enabled, intervalSeconds }`, off by default; older config files
+  load unchanged.
+
 ## 0.2.0
 
 UI/UX pass.

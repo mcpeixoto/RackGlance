@@ -6,6 +6,8 @@ Nothing to install on the servers.
 - CPU, memory, swap, load, network, disk I/O and disk usage, sampled every few seconds
 - History for 1 hour, 24 hours, 7 days and 30 days, kept in a local SQLite file
 - Docker containers, failed systemd units, NVIDIA GPUs and GitHub Actions self-hosted runners, when the host has them
+- GitHub Actions jobs on your self-hosted runners: what is running where, recent results, and
+  (optional, through your `gh` CLI) the jobs still waiting for a runner
 - Notifications when a host is unreachable, a disk fills up, load stays high, a unit fails or a container goes down
 
 ## Install
@@ -37,17 +39,41 @@ If the icon does not appear, the menu bar is probably full: on a MacBook with a 
 macOS hides the items that do not fit. Quit a few other menu bar apps, or use a tool that
 manages menu bar overflow.
 
+## CI jobs
+
+When a host runs GitHub Actions self-hosted runners, the popover gets a "CI" row: jobs
+running now (repository, workflow, job, host, elapsed time) and, if you turn the queue on,
+jobs GitHub has queued with no runner yet. Click a job to open its run on GitHub. The
+detail window's Runners tab lists running jobs, the last 15 finished jobs with their result
+and duration, and every runner with the repository it serves.
+
+Running and finished jobs come from the runners themselves: every slow sample the collector
+reads each runner's `.runner` file and the newest `_diag/Worker_*.log` files. Nothing is
+asked of GitHub for that part.
+
+Queued jobs are only visible through the GitHub API. Turn on Settings → General → "Show
+GitHub Actions queue (uses gh CLI)" and RackGlance calls your own
+[`gh`](https://cli.github.com) every 60 seconds, for each repository a runner is registered
+to: `gh api repos/<repo>/actions/runs?status=queued`, then the jobs of each queued run. It
+needs `gh auth login` done once, and runs at most four `gh` processes at a time. Runners
+registered to an organisation are listed in Settings but their queue is not polled. A queued
+job whose labels name a host (or the prefix of its runner names, such as `buildbox` for
+`buildbox-2`) shows that host as its likely target.
+
 ## How it works
 
 For each host RackGlance opens one long-lived SSH session and pipes
 [`collector.sh`](Sources/RackCore/Resources/collector.sh) to `sh -s`. The script only reads
 `/proc`, `df`, `ps` and, every sixth sample, `docker ps`, `docker stats` and
-`systemctl list-units --failed`. It changes nothing on the server and leaves nothing behind
+`systemctl list-units --failed`, plus the runners' `.runner` files and recent `_diag` logs.
+It changes nothing on the server and leaves nothing behind
 when the session ends. Read it before you point it at a server, it is short.
 
 ## Privacy
 
-No account, no telemetry, no network calls besides your own SSH connections.
+No account, no telemetry, no network calls besides your own SSH connections. The one
+exception is opt-in and off by default: the GitHub Actions queue calls the GitHub API
+through your `gh` CLI, with gh's own login. RackGlance never sees or stores that token.
 Configuration lives in `~/Library/Application Support/RackGlance/config.json` and history in
 `metrics.sqlite3` next to it. RackGlance never stores passwords or keys: authentication is
 entirely your ssh setup.
@@ -65,6 +91,7 @@ Settings writes `config.json`; you can also edit it while the app is closed.
   "menuBarStyle": "dotAndWorstCPU",
   "notificationsEnabled": true,
   "launchAtLogin": false,
+  "githubQueue": { "enabled": false, "intervalSeconds": 60 },
   "rules": [
     { "id": "…", "metric": "diskUsedMaxPercent", "comparison": "above",
       "threshold": 90, "forSeconds": 300, "enabled": true }
@@ -73,7 +100,8 @@ Settings writes `config.json`; you can also edit it while the app is closed.
 ```
 
 `interval` is seconds between samples. Docker and systemd are read every `slowEvery`
-samples because `docker stats` is slow on hosts with many containers. Omit `hostID` in a
+samples because `docker stats` is slow on hosts with many containers. `githubQueue` turns the queue poll on and sets its interval (15 s minimum;
+it backs off up to 15 minutes on errors and rate limits). Omit `hostID` in a
 rule to apply it to every host. Metric names are listed in
 [`Models.swift`](Sources/RackCore/Models.swift) (`MetricKey`).
 
@@ -87,13 +115,13 @@ xcodegen generate && open RackGlance.xcodeproj
 
 `RACKGLANCE_SHOW_POPOVER=1` opens the popover in a normal window as well, and
 `RACKGLANCE_SHOW_DETAIL=<host name>` opens that host's detail window. Both help when taking
-screenshots.
+screenshots. `RACKGLANCE_GITHUB_QUEUE=1` turns the queue on for that run only, without
+saving it, and `RACKGLANCE_EXPAND_CI=1` opens the CI row expanded.
 
 ## Roadmap
 
 - macOS and BSD hosts
 - Optional agent and Prometheus / node_exporter sources
-- GitHub API for queued runner jobs
 - Temperatures and SMART
 
 ## License

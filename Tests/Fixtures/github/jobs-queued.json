@@ -1,0 +1,38 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 5500000001,
+      "run_id": 9100000001,
+      "name": "lint",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": ["self-hosted", "buildbox"],
+      "html_url": "https://github.com/acme/widgets/actions/runs/9100000001/job/5500000001",
+      "created_at": "2026-11-28T15:20:01Z",
+      "started_at": "2026-11-28T15:20:03Z"
+    },
+    {
+      "id": 5500000002,
+      "run_id": 9100000001,
+      "name": "test (macos)",
+      "status": "queued",
+      "conclusion": null,
+      "labels": ["self-hosted", "buildbox", "linux"],
+      "runner_name": null,
+      "html_url": "https://github.com/acme/widgets/actions/runs/9100000001/job/5500000002",
+      "created_at": "2026-11-28T15:20:02Z",
+      "started_at": "2026-11-28T15:20:02Z"
+    },
+    {
+      "id": 5500000003,
+      "run_id": 9100000001,
+      "name": "deploy",
+      "status": "queued",
+      "conclusion": null,
+      "labels": ["ubuntu-latest"],
+      "html_url": null,
+      "created_at": null
+    }
+  ]
+}

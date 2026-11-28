@@ -18,6 +18,8 @@ final class AppModel {
     private(set) var storeError: String?
     private(set) var configError: String?
     private(set) var launchAtLoginError: String?
+    /// Jobs waiting on GitHub for a runner; idle unless the user opted in.
+    @ObservationIgnored private(set) var queue: GitHubQueueMonitor!
 
     @ObservationIgnored private let configStore: ConfigStore
     @ObservationIgnored private let store: MetricStore?
@@ -45,6 +47,10 @@ final class AppModel {
         self.storeError = openError
 
         for host in config.hosts where host.enabled { startMonitor(for: host) }
+        queue = GitHubQueueMonitor(interval: config.githubQueue.effectiveInterval) { [weak self] in
+            self?.ciRunners ?? []
+        }
+        if queueEnabled { queue.start(interval: config.githubQueue.effectiveInterval) }
         startMaintenance()
         startOutageClock()
         let events = SystemEvents(
@@ -122,6 +128,48 @@ final class AppModel {
         case .connecting: 2
         case .unreachable: 3
         }
+    }
+
+    // MARK: - CI
+
+    /// Every runner identity any host reported, for the repos the queue watches.
+    var ciRunners: [CIRunner] {
+        monitors.values.flatMap { $0.ci?.runners ?? [] }
+    }
+
+    /// Any host has runner processes, so the popover shows its CI row.
+    var hasRunners: Bool {
+        monitors.values.contains { !$0.runners.isEmpty || !($0.ci?.runners.isEmpty ?? true) }
+    }
+
+    /// Running jobs across hosts in config order, longest-running first within a host.
+    var runningJobs: [HostCIJob] {
+        hosts.compactMap { host -> [HostCIJob]? in
+            guard let m = monitors[host.id], let ci = m.ci else { return nil }
+            let at = m.ciReceivedAt ?? Date()
+            return ci.running.sorted { $0.elapsed > $1.elapsed }
+                .map { HostCIJob(hostID: host.id, hostName: host.name, job: $0, receivedAt: at) }
+        }.flatMap { $0 }
+    }
+
+    /// Host names and their runner names, for guessing where a queued job will land.
+    var runnerNamesByHost: [(name: String, runners: [String])] {
+        hosts.compactMap { host in
+            guard let m = monitors[host.id] else { return nil }
+            let names = (m.ci?.runners.map(\.name) ?? []) + m.runners.map(\.name)
+            return (host.name, names)
+        }
+    }
+
+    /// Enabled in config, or for this process only via `RACKGLANCE_GITHUB_QUEUE=1`.
+    var queueEnabled: Bool {
+        config.githubQueue.enabled || ProcessInfo.processInfo.environment["RACKGLANCE_GITHUB_QUEUE"] == "1"
+    }
+
+    func setGitHubQueueEnabled(_ enabled: Bool) {
+        config.githubQueue.enabled = enabled
+        persist()
+        if queueEnabled { queue.start(interval: config.githubQueue.effectiveInterval) } else { queue.stop() }
     }
 
     // MARK: - Settings
