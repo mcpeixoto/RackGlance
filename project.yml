@@ -1,0 +1,47 @@
+name: RackGlance
+options:
+  bundleIdPrefix: com.peixotolabs
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  RackGlanceKit:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  RackGlance:
+    type: application
+    platform: macOS
+    sources: [App/Sources]
+    dependencies:
+      - package: RackGlanceKit
+        product: RackCore
+      - package: RackGlanceKit
+        product: RackStore
+      - package: RackGlanceKit
+        product: RackSSH
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: RackGlance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "MIT License"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peixotolabs.rackglance
+        ENABLE_HARDENED_RUNTIME: YES
+        # No sandbox: the app runs /usr/bin/ssh with the user's own ~/.ssh config and agent.
+        CODE_SIGN_ENTITLEMENTS: ""
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  RackGlance:
+    build:
+      targets:
+        RackGlance: all

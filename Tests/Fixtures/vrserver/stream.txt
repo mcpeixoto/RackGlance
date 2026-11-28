@@ -1,0 +1,469 @@
+@@begin 1795867583
+@@host
+Linux vrserver 7.0.0-43-generic x86_64
+12
+912234.05 7035521.69
+@@stat
+cpu  24635189 305417737 28582242 703552169 23800626 0 514361 0 0 0
+@@mem
+MemTotal:       32706412 kB
+MemAvailable:   16963652 kB
+SwapTotal:      33554424 kB
+SwapFree:       28085152 kB
+@@load
+80.24 80.43 64.63 50/2570 3205694
+@@net
+    lo: 13931196064 2304678    0    0    0     0          0         0 13931196064 2304678    0    0    0     0       0          0
+  eno2: 234320066179 167558837    0    0    0     0          0    126120 23171457361 82287145    0    4    0     0       0          0
+  wlo1:       0       0    0    0    0     0          0         0        0       0    0    2    0     0       0          0
+br-2ae605a5ac88:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-3905b84c4196:       0       0    0    0    0     0          0         0        0       0    0  397    0     0       0          0
+br-55b9464e8334:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-b9cd5f0b5234:       0       0    0    0    0     0          0         0        0       0    0  401    0     0       0          0
+br-cf5584b1e5da:       0       0    0    0    0     0          0         0        0       0    0  395    0     0       0          0
+docker0: 150845785 2612169    0    0    0     0          0         0 8471071048 5688150    0  658    0     0       0          0
+br-13f45ea53ad3:       0       0    0    0    0     0          0         0        0       0    0  389    0     0       0          0
+br-6201d28a57c9:      84       3    0    0    0     0          0         0    83274     785    0    6    0     0       0          0
+br-b6beebd68b8c:     168       6    0    0    0     0          0         0    83157     784    0    6    0     0       0          0
+br-cf9ed96bb71b: 3992828   31853    0    0    0     0          0         0  5268024   36379    0    5    0     0       0          0
+veth8cca5aa:     126       3    0    0    0     0          0         0   129212    1187    0    0    0     0       0          0
+veth48c56dc:     126       3    0    0    0     0          0         0   128909    1181    0    0    0     0       0          0
+veth26dd7a9: 4438518   31847    0    0    0     0          0         0  5313757   36777    0    0    0     0       0          0
+veth2232f52:     126       3    0    0    0     0          0         0   128764    1179    0    0    0     0       0          0
+vethf8f2ef0:     126       3    0    0    0     0          0         0   129118    1185    0    0    0     0       0          0
+veth8395092:     126       3    0    0    0     0          0         0   128927    1179    0    0    0     0       0          0
+veth3327c82:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+veth9e53999:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+@@diskio
+sda 219100902 179622312
+nvme0n1 754103268 4080419602
+sdb 15926 86
+@@df
+/dev/nvme0n1p2                          243937628  198000772  33472680      86% /
+/dev/mapper/local--HDD-an--citysample   360123532  300113228  59993920      84% /mnt/an-big
+/dev/mapper/local--HDD-mac--docs        205314024  100053688 103146800      50% /mnt/mac-docs
+/dev/mapper/local--HDD-docker           205314024   84734688 120562952      42% /var/lib/docker
+/dev/nvme0n1p1                            1098632       6288   1092344       1% /boot/efi
+/dev/sdb1                              1953503232 1870911488  82591744      96% /media/user/Elements
+@@gpu
+0, NVIDIA GeForce GTX 1660 Ti, 0, 1318, 6144, 55, 10.20
+@@runner
+894432 /home/user/actions-runners/repos/repo1/bin/Runner.Listener
+884587 /home/user/actions-runners/repos/repo2/bin/Runner.Listener
+879006 /home/user/actions-runners/repos/repo3/bin/Runner.Listener
+870086 /home/user/actions-runners/repos/repo4/bin/Runner.Listener
+869744 /home/user/actions-runners/repos/repo5/bin/Runner.Listener
+844013 /home/user/actions-runners/repos/repo6/bin/Runner.Listener
+842148 /home/user/actions-runners/repos/repo7/bin/Runner.Listener
+834963 /home/user/actions-runners/repos/repo8/bin/Runner.Listener
+75369 /home/user/actions-runners/repos/repo9/bin/Runner.Listener
+75250 /home/user/actions-runners/repos/repo10/bin/Runner.Listener
+74612 /home/user/actions-runners/repos/repo11/bin/Runner.Listener
+74594 /home/user/actions-runners/repos/repo12/bin/Runner.Listener
+74376 /home/user/actions-runners/repos/repo13/bin/Runner.Listener
+73512 /home/user/actions-runners/repos/repo14/bin/Runner.Listener
+72803 /home/user/actions-runners/repos/repo15/bin/Runner.Listener
+70608 /home/user/actions-runners/repos/repo16/bin/Runner.Listener
+70501 /home/user/actions-runners/repos/repo17/bin/Runner.Listener
+70476 /home/user/actions-runners/repos/repo18/bin/Runner.Listener
+70466 /home/user/actions-runners/repos/repo19/bin/Runner.Listener
+70315 /home/user/actions-runners/repos/repo20/bin/Runner.Listener
+70300 /home/user/actions-runners/repos/repo21/bin/Runner.Listener
+70269 /home/user/actions-runners/repos/repo22/bin/Runner.Listener
+69050 /home/user/actions-runners/repos/repo23/bin/Runner.Listener
+62840 /home/user/actions-runners/repos/repo24/bin/Runner.Listener
+62695 /home/user/actions-runners/repos/repo25/bin/Runner.Listener
+60531 /home/user/actions-runners/repos/repo26/bin/Runner.Listener
+60140 /home/user/actions-runners/repos/repo27/bin/Runner.Listener
+60076 /home/user/actions-runners/repos/repo28/bin/Runner.Listener
+59967 /home/user/actions-runners/repos/repo29/bin/Runner.Listener
+59803 /home/user/actions-runners/repos/repo30/bin/Runner.Listener
+59803 /home/user/actions-runners/repos/repo31/bin/Runner.Listener
+59308 /home/user/actions-runners/repos/repo32/bin/Runner.Listener
+59291 /home/user/actions-runners/repos/repo33/bin/Runner.Listener
+59291 /home/user/actions-runners/repos/repo34/bin/Runner.Listener
+57914 /home/user/actions-runners/repos/repo35/bin/Runner.Listener
+57912 /home/user/actions-runners/repos/repo36/bin/Runner.Listener
+57906 /home/user/actions-runners/repos/repo37/bin/Runner.Listener
+57893 /home/user/actions-runners/repos/repo38/bin/Runner.Listener
+57887 /home/user/actions-runners/repos/repo39/bin/Runner.Listener
+57855 /home/user/actions-runners/repos/repo40/bin/Runner.Listener
+57824 /home/user/actions-runners/repos/repo41/bin/Runner.Listener
+57824 /home/user/actions-runners/repos/repo42/bin/Runner.Listener
+57824 /home/user/actions-runners/repos/repo43/bin/Runner.Listener
+57824 /home/user/actions-runners/repos/repo44/bin/Runner.Listener
+57824 /home/user/actions-runners/repos/repo45/bin/Runner.Listener
+57797 /home/user/actions-runners/repos/repo46/bin/Runner.Listener
+57710 /home/user/actions-runners/repos/repo47/bin/Runner.Listener
+57701 /home/user/actions-runners/repos/repo48/bin/Runner.Listener
+57638 /home/user/actions-runners/repos/repo49/bin/Runner.Listener
+57589 /home/user/actions-runners/repos/repo50/bin/Runner.Listener
+57583 /home/user/actions-runners/repos/repo51/bin/Runner.Listener
+57524 /home/user/actions-runners/repos/repo52/bin/Runner.Listener
+57516 /home/user/actions-runners/repos/repo53/bin/Runner.Listener
+57516 /home/user/actions-runners/repos/repo54/bin/Runner.Listener
+57494 /home/user/actions-runners/repos/repo55/bin/Runner.Listener
+57488 /home/user/actions-runners/repos/repo56/bin/Runner.Listener
+57480 /home/user/actions-runners/repos/repo57/bin/Runner.Listener
+57464 /home/user/actions-runners/repos/repo58/bin/Runner.Listener
+56166 /home/user/actions-runners/repos/repo59/bin/Runner.Listener
+54155 /home/user/actions-runners/repos/repo60/bin/Runner.Listener
+53410 /home/user/actions-runners/repos/repo61/bin/Runner.Listener
+48940 /home/user/actions-runners/repos/repo62/bin/Runner.Listener
+48229 /home/user/actions-runners/repos/repo63/bin/Runner.Listener
+46225 /home/user/actions-runners/repos/repo64/bin/Runner.Listener
+44909 /home/user/actions-runners/repos/repo65/bin/Runner.Listener
+33852 /home/user/actions-runners/repos/repo66/bin/Runner.Listener
+33827 /home/user/actions-runners/repos/repo67/bin/Runner.Listener
+29118 /home/user/actions-runners/repos/repo68/bin/Runner.Listener
+25143 /home/user/actions-runners/repos/repo69/bin/Runner.Listener
+23318 /home/user/actions-runners/repos/repo70/bin/Runner.Listener
+21535 /home/user/actions-runners/repos/repo71/bin/Runner.Listener
+21014 /home/user/actions-runners/repos/repo72/bin/Runner.Listener
+18974 /home/user/actions-runners/repos/repo73/bin/Runner.Listener
+17463 /home/user/actions-runners/repos/repo74/bin/Runner.Listener
+17077 /home/user/actions-runners/repos/repo75/bin/Runner.Listener
+16843 /home/user/actions-runners/repos/repo76/bin/Runner.Listener
+10401 /home/user/actions-runners/repos/repo77/bin/Runner.Listener
+8917 /home/user/actions-runners/repos/repo78/bin/Runner.Listener
+7296 /home/user/actions-runners/repos/repo79/bin/Runner.Listener
+6121 /home/user/actions-runners/repos/repo80/bin/Runner.Listener
+6115 /home/user/actions-runners/repos/repo81/bin/Runner.Listener
+3231 /home/user/actions-runners/repos/repo82/bin/Runner.Listener
+3167 /home/user/actions-runners/repos/repo83/bin/Runner.Listener
+3117 /home/user/actions-runners/repos/repo84/bin/Runner.Listener
+1123 /home/user/actions-runners/repos/repo25/bin.2.338.2/Runner.Worker
+1098 /home/user/actions-runners/repos/repo36/bin.2.338.2/Runner.Worker
+1072 /home/user/actions-runners/repos/repo54/bin.2.338.2/Runner.Worker
+951 /home/user/actions-runners/repos/repo26/bin.2.338.2/Runner.Worker
+916 /home/user/actions-runners/repos/repo67/bin.2.338.2/Runner.Worker
+770 /home/user/actions-runners/repos/repo48/bin.2.338.2/Runner.Worker
+327 /home/user/actions-runners/repos/repo17/bin.2.338.2/Runner.Worker
+190 /home/user/actions-runners/repos/repo85/bin/Runner.Listener
+@@docker
+0b09dacf1d20	app1	running	Up 10 days (healthy)
+46e7322c2974	app2	running	Up 10 days (healthy)
+9b6b9c6f7017	app3	running	Up 10 days (healthy)
+31ee6529ac03	app4	running	Up 10 days (healthy)
+0697b3595473	app5	running	Up 10 days
+@@dockerstats
+0b09dacf1d20	0.50%	188.7MiB / 31.19GiB	0.59%
+46e7322c2974	0.00%	12.61MiB / 31.19GiB	0.04%
+9b6b9c6f7017	0.00%	14.95MiB / 31.19GiB	0.05%
+31ee6529ac03	6.69%	7.938MiB / 31.19GiB	0.02%
+0697b3595473	0.06%	19.15MiB / 31.19GiB	0.06%
+@@units
+apport-autoreport.service loaded failed failed Process error reports when automatic reporting is enabled
+@@end
+@@begin 1795867588
+@@host
+Linux vrserver 7.0.0-43-generic x86_64
+12
+912238.68 7035521.71
+@@stat
+cpu  24635226 305422976 28582520 703552171 23800626 0 514363 0 0 0
+@@mem
+MemTotal:       32706412 kB
+MemAvailable:   16931224 kB
+SwapTotal:      33554424 kB
+SwapFree:       28085152 kB
+@@load
+78.70 80.10 64.61 64/2572 3205957
+@@net
+    lo: 13931212784 2304742    0    0    0     0          0         0 13931212784 2304742    0    0    0     0       0          0
+  eno2: 234320106512 167559168    0    0    0     0          0    126120 23172418204 82287521    0    4    0     0       0          0
+  wlo1:       0       0    0    0    0     0          0         0        0       0    0    2    0     0       0          0
+br-2ae605a5ac88:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-3905b84c4196:       0       0    0    0    0     0          0         0        0       0    0  397    0     0       0          0
+br-55b9464e8334:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-b9cd5f0b5234:       0       0    0    0    0     0          0         0        0       0    0  401    0     0       0          0
+br-cf5584b1e5da:       0       0    0    0    0     0          0         0        0       0    0  395    0     0       0          0
+docker0: 150845785 2612169    0    0    0     0          0         0 8471071048 5688150    0  658    0     0       0          0
+br-13f45ea53ad3:       0       0    0    0    0     0          0         0        0       0    0  389    0     0       0          0
+br-6201d28a57c9:      84       3    0    0    0     0          0         0    83274     785    0    6    0     0       0          0
+br-b6beebd68b8c:     168       6    0    0    0     0          0         0    83157     784    0    6    0     0       0          0
+br-cf9ed96bb71b: 3992828   31853    0    0    0     0          0         0  5268024   36379    0    5    0     0       0          0
+veth8cca5aa:     126       3    0    0    0     0          0         0   129212    1187    0    0    0     0       0          0
+veth48c56dc:     126       3    0    0    0     0          0         0   128909    1181    0    0    0     0       0          0
+veth26dd7a9: 4438518   31847    0    0    0     0          0         0  5313757   36777    0    0    0     0       0          0
+veth2232f52:     126       3    0    0    0     0          0         0   128764    1179    0    0    0     0       0          0
+vethf8f2ef0:     126       3    0    0    0     0          0         0   129118    1185    0    0    0     0       0          0
+veth8395092:     126       3    0    0    0     0          0         0   128927    1179    0    0    0     0       0          0
+veth3327c82:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+veth9e53999:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+@@diskio
+sda 219101158 179622312
+nvme0n1 754122444 4080426618
+sdb 15926 86
+@@df
+/dev/nvme0n1p2                          243937628  197993120  33480332      86% /
+/dev/mapper/local--HDD-an--citysample   360123532  300113228  59993920      84% /mnt/an-big
+/dev/mapper/local--HDD-mac--docs        205314024  100053688 103146800      50% /mnt/mac-docs
+/dev/mapper/local--HDD-docker           205314024   84734688 120562952      42% /var/lib/docker
+/dev/nvme0n1p1                            1098632       6288   1092344       1% /boot/efi
+/dev/sdb1                              1953503232 1870911488  82591744      96% /media/user/Elements
+@@gpu
+0, NVIDIA GeForce GTX 1660 Ti, 0, 1318, 6144, 55, 10.32
+@@runner
+894436 /home/user/actions-runners/repos/repo1/bin/Runner.Listener
+884592 /home/user/actions-runners/repos/repo2/bin/Runner.Listener
+879010 /home/user/actions-runners/repos/repo3/bin/Runner.Listener
+870091 /home/user/actions-runners/repos/repo4/bin/Runner.Listener
+869749 /home/user/actions-runners/repos/repo5/bin/Runner.Listener
+844017 /home/user/actions-runners/repos/repo6/bin/Runner.Listener
+842153 /home/user/actions-runners/repos/repo7/bin/Runner.Listener
+834968 /home/user/actions-runners/repos/repo8/bin/Runner.Listener
+75374 /home/user/actions-runners/repos/repo9/bin/Runner.Listener
+75254 /home/user/actions-runners/repos/repo10/bin/Runner.Listener
+74617 /home/user/actions-runners/repos/repo11/bin/Runner.Listener
+74598 /home/user/actions-runners/repos/repo12/bin/Runner.Listener
+74380 /home/user/actions-runners/repos/repo13/bin/Runner.Listener
+73516 /home/user/actions-runners/repos/repo14/bin/Runner.Listener
+72808 /home/user/actions-runners/repos/repo15/bin/Runner.Listener
+70613 /home/user/actions-runners/repos/repo16/bin/Runner.Listener
+70506 /home/user/actions-runners/repos/repo17/bin/Runner.Listener
+70480 /home/user/actions-runners/repos/repo18/bin/Runner.Listener
+70471 /home/user/actions-runners/repos/repo19/bin/Runner.Listener
+70320 /home/user/actions-runners/repos/repo20/bin/Runner.Listener
+70305 /home/user/actions-runners/repos/repo21/bin/Runner.Listener
+70274 /home/user/actions-runners/repos/repo22/bin/Runner.Listener
+69055 /home/user/actions-runners/repos/repo23/bin/Runner.Listener
+62844 /home/user/actions-runners/repos/repo24/bin/Runner.Listener
+62700 /home/user/actions-runners/repos/repo25/bin/Runner.Listener
+60535 /home/user/actions-runners/repos/repo26/bin/Runner.Listener
+60144 /home/user/actions-runners/repos/repo27/bin/Runner.Listener
+60081 /home/user/actions-runners/repos/repo28/bin/Runner.Listener
+59972 /home/user/actions-runners/repos/repo29/bin/Runner.Listener
+59807 /home/user/actions-runners/repos/repo30/bin/Runner.Listener
+59807 /home/user/actions-runners/repos/repo31/bin/Runner.Listener
+59312 /home/user/actions-runners/repos/repo32/bin/Runner.Listener
+59296 /home/user/actions-runners/repos/repo33/bin/Runner.Listener
+59296 /home/user/actions-runners/repos/repo34/bin/Runner.Listener
+57918 /home/user/actions-runners/repos/repo35/bin/Runner.Listener
+57917 /home/user/actions-runners/repos/repo36/bin/Runner.Listener
+57911 /home/user/actions-runners/repos/repo37/bin/Runner.Listener
+57897 /home/user/actions-runners/repos/repo38/bin/Runner.Listener
+57892 /home/user/actions-runners/repos/repo39/bin/Runner.Listener
+57860 /home/user/actions-runners/repos/repo40/bin/Runner.Listener
+57828 /home/user/actions-runners/repos/repo41/bin/Runner.Listener
+57828 /home/user/actions-runners/repos/repo42/bin/Runner.Listener
+57828 /home/user/actions-runners/repos/repo43/bin/Runner.Listener
+57828 /home/user/actions-runners/repos/repo44/bin/Runner.Listener
+57828 /home/user/actions-runners/repos/repo45/bin/Runner.Listener
+57801 /home/user/actions-runners/repos/repo46/bin/Runner.Listener
+57715 /home/user/actions-runners/repos/repo47/bin/Runner.Listener
+57706 /home/user/actions-runners/repos/repo48/bin/Runner.Listener
+57642 /home/user/actions-runners/repos/repo49/bin/Runner.Listener
+57593 /home/user/actions-runners/repos/repo50/bin/Runner.Listener
+57588 /home/user/actions-runners/repos/repo51/bin/Runner.Listener
+57529 /home/user/actions-runners/repos/repo52/bin/Runner.Listener
+57521 /home/user/actions-runners/repos/repo53/bin/Runner.Listener
+57521 /home/user/actions-runners/repos/repo54/bin/Runner.Listener
+57498 /home/user/actions-runners/repos/repo55/bin/Runner.Listener
+57492 /home/user/actions-runners/repos/repo56/bin/Runner.Listener
+57485 /home/user/actions-runners/repos/repo57/bin/Runner.Listener
+57469 /home/user/actions-runners/repos/repo58/bin/Runner.Listener
+56171 /home/user/actions-runners/repos/repo59/bin/Runner.Listener
+54159 /home/user/actions-runners/repos/repo60/bin/Runner.Listener
+53415 /home/user/actions-runners/repos/repo61/bin/Runner.Listener
+48945 /home/user/actions-runners/repos/repo62/bin/Runner.Listener
+48234 /home/user/actions-runners/repos/repo63/bin/Runner.Listener
+46229 /home/user/actions-runners/repos/repo64/bin/Runner.Listener
+44913 /home/user/actions-runners/repos/repo65/bin/Runner.Listener
+33857 /home/user/actions-runners/repos/repo66/bin/Runner.Listener
+33832 /home/user/actions-runners/repos/repo67/bin/Runner.Listener
+29122 /home/user/actions-runners/repos/repo68/bin/Runner.Listener
+25147 /home/user/actions-runners/repos/repo69/bin/Runner.Listener
+23322 /home/user/actions-runners/repos/repo70/bin/Runner.Listener
+21539 /home/user/actions-runners/repos/repo71/bin/Runner.Listener
+21019 /home/user/actions-runners/repos/repo72/bin/Runner.Listener
+18979 /home/user/actions-runners/repos/repo73/bin/Runner.Listener
+17468 /home/user/actions-runners/repos/repo74/bin/Runner.Listener
+17082 /home/user/actions-runners/repos/repo75/bin/Runner.Listener
+16848 /home/user/actions-runners/repos/repo76/bin/Runner.Listener
+10405 /home/user/actions-runners/repos/repo77/bin/Runner.Listener
+8922 /home/user/actions-runners/repos/repo78/bin/Runner.Listener
+7301 /home/user/actions-runners/repos/repo79/bin/Runner.Listener
+6125 /home/user/actions-runners/repos/repo80/bin/Runner.Listener
+6119 /home/user/actions-runners/repos/repo81/bin/Runner.Listener
+3236 /home/user/actions-runners/repos/repo82/bin/Runner.Listener
+3172 /home/user/actions-runners/repos/repo83/bin/Runner.Listener
+3122 /home/user/actions-runners/repos/repo84/bin/Runner.Listener
+1127 /home/user/actions-runners/repos/repo25/bin.2.338.2/Runner.Worker
+1103 /home/user/actions-runners/repos/repo36/bin.2.338.2/Runner.Worker
+1076 /home/user/actions-runners/repos/repo54/bin.2.338.2/Runner.Worker
+921 /home/user/actions-runners/repos/repo67/bin.2.338.2/Runner.Worker
+775 /home/user/actions-runners/repos/repo48/bin.2.338.2/Runner.Worker
+331 /home/user/actions-runners/repos/repo17/bin.2.338.2/Runner.Worker
+194 /home/user/actions-runners/repos/repo85/bin/Runner.Listener
+@@docker
+0b09dacf1d20	app1	running	Up 10 days (healthy)
+46e7322c2974	app2	running	Up 10 days (healthy)
+9b6b9c6f7017	app3	running	Up 10 days (healthy)
+31ee6529ac03	app4	running	Up 10 days (healthy)
+0697b3595473	app5	running	Up 10 days
+@@dockerstats
+0b09dacf1d20	0.46%	188.8MiB / 31.19GiB	0.59%
+46e7322c2974	0.00%	12.61MiB / 31.19GiB	0.04%
+9b6b9c6f7017	0.00%	14.95MiB / 31.19GiB	0.05%
+31ee6529ac03	0.29%	7.621MiB / 31.19GiB	0.02%
+0697b3595473	0.06%	19.15MiB / 31.19GiB	0.06%
+@@units
+apport-autoreport.service loaded failed failed Process error reports when automatic reporting is enabled
+@@end
+@@begin 1795867592
+@@host
+Linux vrserver 7.0.0-43-generic x86_64
+12
+912243.23 7035521.72
+@@stat
+cpu  24635258 305428122 28582792 703552172 23800626 0 514364 0 0 0
+@@mem
+MemTotal:       32706412 kB
+MemAvailable:   16949052 kB
+SwapTotal:      33554424 kB
+SwapFree:       28085152 kB
+@@load
+77.04 79.74 64.58 50/2559 3206288
+@@net
+    lo: 13931229244 2304810    0    0    0     0          0         0 13931229244 2304810    0    0    0     0       0          0
+  eno2: 234320114366 167559246    0    0    0     0          0    126120 23172511441 82287626    0    4    0     0       0          0
+  wlo1:       0       0    0    0    0     0          0         0        0       0    0    2    0     0       0          0
+br-2ae605a5ac88:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-3905b84c4196:       0       0    0    0    0     0          0         0        0       0    0  397    0     0       0          0
+br-55b9464e8334:      84       3    0    0    0     0          0         0    82991     787    0   11    0     0       0          0
+br-b9cd5f0b5234:       0       0    0    0    0     0          0         0        0       0    0  401    0     0       0          0
+br-cf5584b1e5da:       0       0    0    0    0     0          0         0        0       0    0  395    0     0       0          0
+docker0: 150845785 2612169    0    0    0     0          0         0 8471071048 5688150    0  658    0     0       0          0
+br-13f45ea53ad3:       0       0    0    0    0     0          0         0        0       0    0  389    0     0       0          0
+br-6201d28a57c9:      84       3    0    0    0     0          0         0    83274     785    0    6    0     0       0          0
+br-b6beebd68b8c:     168       6    0    0    0     0          0         0    83157     784    0    6    0     0       0          0
+br-cf9ed96bb71b: 3992828   31853    0    0    0     0          0         0  5268024   36379    0    5    0     0       0          0
+veth8cca5aa:     126       3    0    0    0     0          0         0   129212    1187    0    0    0     0       0          0
+veth48c56dc:     126       3    0    0    0     0          0         0   128909    1181    0    0    0     0       0          0
+veth26dd7a9: 4438518   31847    0    0    0     0          0         0  5313757   36777    0    0    0     0       0          0
+veth2232f52:     126       3    0    0    0     0          0         0   128764    1179    0    0    0     0       0          0
+vethf8f2ef0:     126       3    0    0    0     0          0         0   129118    1185    0    0    0     0       0          0
+veth8395092:     126       3    0    0    0     0          0         0   128927    1179    0    0    0     0       0          0
+veth3327c82:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+veth9e53999:     126       3    0    0    0     0          0         0   128644    1181    0    0    0     0       0          0
+@@diskio
+sda 219101166 179622312
+nvme0n1 754128716 4080427298
+sdb 15926 86
+@@df
+/dev/nvme0n1p2                          243937628  197993372  33480080      86% /
+/dev/mapper/local--HDD-an--citysample   360123532  300113228  59993920      84% /mnt/an-big
+/dev/mapper/local--HDD-mac--docs        205314024  100053688 103146800      50% /mnt/mac-docs
+/dev/mapper/local--HDD-docker           205314024   84734688 120562952      42% /var/lib/docker
+/dev/nvme0n1p1                            1098632       6288   1092344       1% /boot/efi
+/dev/sdb1                              1953503232 1870911488  82591744      96% /media/user/Elements
+@@gpu
+0, NVIDIA GeForce GTX 1660 Ti, 0, 1318, 6144, 55, 10.19
+@@runner
+894441 /home/user/actions-runners/repos/repo1/bin/Runner.Listener
+884596 /home/user/actions-runners/repos/repo2/bin/Runner.Listener
+879015 /home/user/actions-runners/repos/repo3/bin/Runner.Listener
+870096 /home/user/actions-runners/repos/repo4/bin/Runner.Listener
+869753 /home/user/actions-runners/repos/repo5/bin/Runner.Listener
+844022 /home/user/actions-runners/repos/repo6/bin/Runner.Listener
+842158 /home/user/actions-runners/repos/repo7/bin/Runner.Listener
+834972 /home/user/actions-runners/repos/repo8/bin/Runner.Listener
+75378 /home/user/actions-runners/repos/repo9/bin/Runner.Listener
+75259 /home/user/actions-runners/repos/repo10/bin/Runner.Listener
+74621 /home/user/actions-runners/repos/repo11/bin/Runner.Listener
+74603 /home/user/actions-runners/repos/repo12/bin/Runner.Listener
+74385 /home/user/actions-runners/repos/repo13/bin/Runner.Listener
+73521 /home/user/actions-runners/repos/repo14/bin/Runner.Listener
+72812 /home/user/actions-runners/repos/repo15/bin/Runner.Listener
+70618 /home/user/actions-runners/repos/repo16/bin/Runner.Listener
+70510 /home/user/actions-runners/repos/repo17/bin/Runner.Listener
+70485 /home/user/actions-runners/repos/repo18/bin/Runner.Listener
+70475 /home/user/actions-runners/repos/repo19/bin/Runner.Listener
+70324 /home/user/actions-runners/repos/repo20/bin/Runner.Listener
+70309 /home/user/actions-runners/repos/repo21/bin/Runner.Listener
+70278 /home/user/actions-runners/repos/repo22/bin/Runner.Listener
+69059 /home/user/actions-runners/repos/repo23/bin/Runner.Listener
+62849 /home/user/actions-runners/repos/repo24/bin/Runner.Listener
+62704 /home/user/actions-runners/repos/repo25/bin/Runner.Listener
+60540 /home/user/actions-runners/repos/repo26/bin/Runner.Listener
+60149 /home/user/actions-runners/repos/repo27/bin/Runner.Listener
+60085 /home/user/actions-runners/repos/repo28/bin/Runner.Listener
+59976 /home/user/actions-runners/repos/repo29/bin/Runner.Listener
+59812 /home/user/actions-runners/repos/repo30/bin/Runner.Listener
+59812 /home/user/actions-runners/repos/repo31/bin/Runner.Listener
+59317 /home/user/actions-runners/repos/repo32/bin/Runner.Listener
+59300 /home/user/actions-runners/repos/repo33/bin/Runner.Listener
+59300 /home/user/actions-runners/repos/repo34/bin/Runner.Listener
+57923 /home/user/actions-runners/repos/repo35/bin/Runner.Listener
+57922 /home/user/actions-runners/repos/repo36/bin/Runner.Listener
+57916 /home/user/actions-runners/repos/repo37/bin/Runner.Listener
+57902 /home/user/actions-runners/repos/repo38/bin/Runner.Listener
+57896 /home/user/actions-runners/repos/repo39/bin/Runner.Listener
+57864 /home/user/actions-runners/repos/repo40/bin/Runner.Listener
+57833 /home/user/actions-runners/repos/repo41/bin/Runner.Listener
+57833 /home/user/actions-runners/repos/repo42/bin/Runner.Listener
+57833 /home/user/actions-runners/repos/repo43/bin/Runner.Listener
+57833 /home/user/actions-runners/repos/repo44/bin/Runner.Listener
+57833 /home/user/actions-runners/repos/repo45/bin/Runner.Listener
+57806 /home/user/actions-runners/repos/repo46/bin/Runner.Listener
+57719 /home/user/actions-runners/repos/repo47/bin/Runner.Listener
+57710 /home/user/actions-runners/repos/repo48/bin/Runner.Listener
+57647 /home/user/actions-runners/repos/repo49/bin/Runner.Listener
+57598 /home/user/actions-runners/repos/repo50/bin/Runner.Listener
+57592 /home/user/actions-runners/repos/repo51/bin/Runner.Listener
+57533 /home/user/actions-runners/repos/repo52/bin/Runner.Listener
+57526 /home/user/actions-runners/repos/repo53/bin/Runner.Listener
+57525 /home/user/actions-runners/repos/repo54/bin/Runner.Listener
+57503 /home/user/actions-runners/repos/repo55/bin/Runner.Listener
+57497 /home/user/actions-runners/repos/repo56/bin/Runner.Listener
+57489 /home/user/actions-runners/repos/repo57/bin/Runner.Listener
+57473 /home/user/actions-runners/repos/repo58/bin/Runner.Listener
+56176 /home/user/actions-runners/repos/repo59/bin/Runner.Listener
+54164 /home/user/actions-runners/repos/repo60/bin/Runner.Listener
+53420 /home/user/actions-runners/repos/repo61/bin/Runner.Listener
+48949 /home/user/actions-runners/repos/repo62/bin/Runner.Listener
+48238 /home/user/actions-runners/repos/repo63/bin/Runner.Listener
+46234 /home/user/actions-runners/repos/repo64/bin/Runner.Listener
+44918 /home/user/actions-runners/repos/repo65/bin/Runner.Listener
+33861 /home/user/actions-runners/repos/repo66/bin/Runner.Listener
+33836 /home/user/actions-runners/repos/repo67/bin/Runner.Listener
+29127 /home/user/actions-runners/repos/repo68/bin/Runner.Listener
+25152 /home/user/actions-runners/repos/repo69/bin/Runner.Listener
+23327 /home/user/actions-runners/repos/repo70/bin/Runner.Listener
+21544 /home/user/actions-runners/repos/repo71/bin/Runner.Listener
+21023 /home/user/actions-runners/repos/repo72/bin/Runner.Listener
+18983 /home/user/actions-runners/repos/repo73/bin/Runner.Listener
+17472 /home/user/actions-runners/repos/repo74/bin/Runner.Listener
+17086 /home/user/actions-runners/repos/repo75/bin/Runner.Listener
+16853 /home/user/actions-runners/repos/repo76/bin/Runner.Listener
+10410 /home/user/actions-runners/repos/repo77/bin/Runner.Listener
+8926 /home/user/actions-runners/repos/repo78/bin/Runner.Listener
+7306 /home/user/actions-runners/repos/repo79/bin/Runner.Listener
+6130 /home/user/actions-runners/repos/repo80/bin/Runner.Listener
+6124 /home/user/actions-runners/repos/repo81/bin/Runner.Listener
+3240 /home/user/actions-runners/repos/repo82/bin/Runner.Listener
+3177 /home/user/actions-runners/repos/repo83/bin/Runner.Listener
+3126 /home/user/actions-runners/repos/repo84/bin/Runner.Listener
+1132 /home/user/actions-runners/repos/repo25/bin.2.338.2/Runner.Worker
+1108 /home/user/actions-runners/repos/repo36/bin.2.338.2/Runner.Worker
+1081 /home/user/actions-runners/repos/repo54/bin.2.338.2/Runner.Worker
+925 /home/user/actions-runners/repos/repo67/bin.2.338.2/Runner.Worker
+779 /home/user/actions-runners/repos/repo48/bin.2.338.2/Runner.Worker
+336 /home/user/actions-runners/repos/repo17/bin.2.338.2/Runner.Worker
+199 /home/user/actions-runners/repos/repo85/bin/Runner.Listener
+@@docker
+0b09dacf1d20	app1	running	Up 10 days (healthy)
+46e7322c2974	app2	running	Up 10 days (healthy)
+9b6b9c6f7017	app3	running	Up 10 days (healthy)
+31ee6529ac03	app4	running	Up 10 days (healthy)
+0697b3595473	app5	running	Up 10 days
+@@dockerstats
+0b09dacf1d20	0.52%	188.7MiB / 31.19GiB	0.59%
+46e7322c2974	0.00%	12.61MiB / 31.19GiB	0.04%
+9b6b9c6f7017	0.00%	14.95MiB / 31.19GiB	0.05%
+31ee6529ac03	0.24%	7.598MiB / 31.19GiB	0.02%
+0697b3595473	0.05%	19.15MiB / 31.19GiB	0.06%
+@@units
+apport-autoreport.service loaded failed failed Process error reports when automatic reporting is enabled
+@@end
