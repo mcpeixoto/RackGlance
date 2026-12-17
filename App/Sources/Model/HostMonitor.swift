@@ -41,6 +41,10 @@ final class HostMonitor: Identifiable {
     /// When `ci` arrived, so running jobs' elapsed time can keep counting between slow ticks.
     private(set) var ciReceivedAt: Date?
 
+    /// Set on the host that runs a ci-dispatcher.
+    private(set) var dispatch: CIDispatch?
+    private(set) var dispatchReceivedAt: Date?
+
     @ObservationIgnored private let session: SSHSession
     @ObservationIgnored private let store: MetricStore?
     @ObservationIgnored private let onUpdate: @MainActor (UUID, MonitorUpdate) -> Void
@@ -142,6 +146,11 @@ final class HostMonitor: Identifiable {
         } else if snapshot.containers != nil || snapshot.failedUnits != nil, snapshot.runners.isEmpty {
             // A slow tick without @@ci means the runners are gone.
             ci = nil
+        }
+
+        if let d = snapshot.dispatch {
+            dispatch = d
+            dispatchReceivedAt = Date()
         }
 
         latest = sample

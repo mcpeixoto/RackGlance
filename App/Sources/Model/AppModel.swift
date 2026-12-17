@@ -133,6 +133,29 @@ final class AppModel {
 
     // MARK: - CI
 
+    /// The newest ci-dispatcher report and when it arrived; nil when no host runs one.
+    var dispatch: (report: CIDispatch, receivedAt: Date)? {
+        monitors.values.compactMap { m in m.dispatch.flatMap { d in m.dispatchReceivedAt.map { (d, $0) } } }
+            .max { $0.1 < $1.1 }
+            .map { (report: $0.0, receivedAt: $0.1) }
+    }
+
+    /// A host's jobs: from the dispatcher when it knows the machine (single-use runners leave no
+    /// logs behind to read), else from the runner logs on the host.
+    func ciStatus(for host: HostConfig) -> (status: CIStatus, receivedAt: Date?)? {
+        let monitor = monitors[host.id]
+        if let d = dispatch, let machine = d.report.machine(hostName: host.name, sshTarget: host.sshTarget) {
+            return (d.report.status(on: machine.name, runners: monitor?.ci?.runners ?? []), d.receivedAt)
+        }
+        return monitor?.ci.map { ($0, monitor?.ciReceivedAt) }
+    }
+
+    /// What the user calls a machine, when it is one of the monitored hosts.
+    func displayName(machine: String) -> String {
+        guard let d = dispatch?.report else { return machine }
+        return hosts.first { d.machine(hostName: $0.name, sshTarget: $0.sshTarget)?.name == machine }?.name ?? machine
+    }
+
     /// Every runner identity any host reported, for the repos the queue watches.
     var ciRunners: [CIRunner] {
         monitors.values.flatMap { $0.ci?.runners ?? [] }
@@ -221,7 +244,9 @@ final class AppModel {
     }
 
     private func startMonitor(for host: HostConfig) {
-        let monitor = HostMonitor(host: host, store: store) { [weak self] hostID, update in
+        var options = SSHSessionOptions()
+        options.environment = ["PATH": ToolPath.extended(ProcessInfo.processInfo.environment["PATH"])]
+        let monitor = HostMonitor(host: host, store: store, options: options) { [weak self] hostID, update in
             self?.handle(update, from: hostID)
         }
         monitors[host.id] = monitor

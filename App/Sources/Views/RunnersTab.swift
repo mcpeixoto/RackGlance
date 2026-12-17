@@ -58,7 +58,7 @@ struct RunnersTab: View {
     @State private var finishedOrder = [KeyPathComparator(\FinishedRow.finished, order: .reverse)]
 
     var body: some View {
-        if runners.isEmpty {
+        if runners.isEmpty && (ci?.running.isEmpty ?? true) && (ci?.finished.isEmpty ?? true) {
             ContentUnavailableView("No runners", systemImage: "figure.run",
                                    description: Text("No GitHub Actions runner processes found on this host."))
         } else {
@@ -97,7 +97,7 @@ struct RunnersTab: View {
                             Text(row.repo.isEmpty ? Formatting.placeholder : row.repo).help(row.repo)
                         }
                         TableColumn("Workflow", value: \.workflow) { row in
-                            Text(row.workflow).help("Run #\(row.job.runNumber)")
+                            Text(row.workflow).help(row.job.runNumber.isEmpty ? row.workflow : "Run #\(row.job.runNumber)")
                         }
                         TableColumn("Job", value: \.name)
                         TableColumn("Event / ref", value: \.trigger) { row in
@@ -134,14 +134,14 @@ struct RunnersTab: View {
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     Table(rows, sortOrder: $finishedOrder) {
                         TableColumn("", value: \.resultRank) { row in
-                            ResultIcon(result: row.job.result)
+                            CIResultIcon(result: row.job.result)
                         }
                         .width(22)
                         TableColumn("Repository", value: \.repo) { row in
                             Text(row.repo.isEmpty ? Formatting.placeholder : row.repo).help(row.repo)
                         }
                         TableColumn("Workflow › job", value: \.title) { row in
-                            Text(row.title).help("Run #\(row.job.runNumber)")
+                            Text(row.title).help(row.job.runNumber.isEmpty ? row.title : "Run #\(row.job.runNumber)")
                         }
                         TableColumn("Runner", value: \.runner)
                         TableColumn("Duration", value: \.duration) { row in
@@ -231,7 +231,7 @@ private struct EmptyLine: View {
     }
 }
 
-private struct ResultIcon: View {
+struct CIResultIcon: View {
     let result: CIJobResult
     var body: some View {
         Group {

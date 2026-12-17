@@ -37,6 +37,7 @@ struct HostDetailView: View {
     var body: some View {
         if let hostID, let host = model.hosts.first(where: { $0.id == hostID }) {
             let monitor = model.monitor(for: hostID)
+            let ci = model.ciStatus(for: host)
             VStack(spacing: 0) {
                 HostDetailHeader(host: host, monitor: monitor, tab: tab, range: range)
                 Divider()
@@ -56,7 +57,7 @@ struct HostDetailView: View {
                     ServicesTab(failedUnits: monitor?.failedUnits ?? [])
                         .tabItem { Text(DetailTab.services.title) }
                         .tag(DetailTab.services)
-                    RunnersTab(runners: monitor?.runners ?? [], ci: monitor?.ci, ciReceivedAt: monitor?.ciReceivedAt)
+                    RunnersTab(runners: monitor?.runners ?? [], ci: ci?.status, ciReceivedAt: ci?.receivedAt)
                         .tabItem { Text(DetailTab.runners.title) }
                         .tag(DetailTab.runners)
                     DisksTab(filesystems: monitor?.filesystems ?? [])
