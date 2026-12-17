@@ -11,6 +11,7 @@ Nothing to install on the servers.
 - Docker containers, failed systemd units, NVIDIA GPUs and GitHub Actions self-hosted runners, when the host has them
 - GitHub Actions jobs on your self-hosted runners: what is running where, recent results, and
   (optional, through your `gh` CLI) the jobs still waiting for a runner
+- With a ci-dispatcher on one of the hosts: the queue by repository and every machine's jobs
 - Notifications when a host is unreachable, a disk fills up, load stays high, a unit fails or a container goes down
 
 ## Install
@@ -89,6 +90,7 @@ For each host RackGlance opens one long-lived SSH session and pipes
 [`collector.sh`](Sources/RackCore/Resources/collector.sh) to `sh -s`. The script only reads
 `/proc`, `df`, `ps` and, every sixth sample, `docker ps`, `docker stats` and
 `systemctl list-units --failed`, plus the runners' `.runner` files and recent `_diag` logs.
+On a host that runs a ci-dispatcher it also asks that daemon, on localhost, for its job queue.
 It changes nothing on the server and leaves nothing behind
 when the session ends. Read it before you point it at a server, it is short.
 
