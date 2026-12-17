@@ -47,8 +47,8 @@ public enum CIJobResult: Hashable, Sendable {
     /// The runner writes "Succeeded", "Failed", "Canceled" (one l); anything else is kept as is.
     public init(_ raw: String) {
         switch raw.lowercased() {
-        case "succeeded": self = .succeeded
-        case "failed": self = .failed
+        case "succeeded", "success": self = .succeeded
+        case "failed", "failure", "timed_out": self = .failed
         case "canceled", "cancelled": self = .cancelled
         case "", "-": self = .other("Unknown")
         default: self = .other(raw)

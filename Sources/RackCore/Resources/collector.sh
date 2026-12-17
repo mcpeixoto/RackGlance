@@ -113,6 +113,17 @@ ci_jobs() {
     done
   } | awk -v mode=done "$CI_AWK"
 }
+# Queue and job history of a ci-dispatcher, only on the host it runs on (where its own config is).
+# The token goes through stdin: an argument would show up in ps.
+ci_dispatch() {
+  d="$HOME/.config/ci-dispatcher"
+  [ -r "$d/dispatcher.toml" ] && [ -r "$d/token" ] && command -v curl >/dev/null 2>&1 || return 0
+  listen=$(sed -n 's/^listen *= *"\([^"]*\)".*/\1/p' "$d/dispatcher.toml" | head -n 1)
+  printf '@@dispatch\n'
+  printf 'Authorization: Bearer %s\n' "$(cat "$d/token")" \
+    | curl -fsS -m 5 -H @- "http://${listen:-127.0.0.1:8787}/ci" 2>/dev/null
+  printf '\n'
+}
 while :; do
   printf '@@begin %s\n' "$(date +%s)"
   printf '@@host\n'
@@ -164,6 +175,7 @@ while :; do
         s[n] += $1; c[n]++; if (!(n in m) || $1 > m[n]) { m[n] = $1; p[n] = $2 } }
       END { for (n in s) print s[n], c[n], p[n], n }' | sort -rn | head -n 8
     ci_jobs
+    ci_dispatch
   fi
   printf '@@end\n'
   n=$((n + 1))

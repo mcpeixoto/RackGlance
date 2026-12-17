@@ -11,7 +11,8 @@ import SwiftUI
 /// `RACKGLANCE_APPEARANCE=dark|light` forces the appearance for screenshots.
 /// `RACKGLANCE_GITHUB_QUEUE=1` polls the GitHub queue for this run without saving the setting
 /// (still within the request budget), `RACKGLANCE_GITHUB_QUEUE=0` keeps it off for this run,
-/// and `RACKGLANCE_EXPAND_CI=1` starts the popover's CI row expanded.
+/// `RACKGLANCE_EXPAND_CI=1` starts the popover's CI row expanded, and `RACKGLANCE_SHOW_CI=1`
+/// opens the CI Jobs window.
 @MainActor
 enum DebugSnapshot {
     private static var environment: [String: String] { ProcessInfo.processInfo.environment }
@@ -29,6 +30,9 @@ enum DebugSnapshot {
         }
         open("RackGlance Popover", NSRect(x: 200, y: 200, width: 360, height: 600),
              NSHostingView(rootView: PopoverView().environment(model)))
+        if environment["RACKGLANCE_SHOW_CI"] == "1" {
+            open("CI Jobs", NSRect(x: 580, y: 120, width: 980, height: 700), NSHostingView(rootView: CIWindow().environment(model)))
+        }
         guard let name = environment["RACKGLANCE_SHOW_DETAIL"], !name.isEmpty else { return }
         let tab = environment["RACKGLANCE_SHOW_DETAIL_TAB"].flatMap(DetailTab.init(name:))
         let range = environment["RACKGLANCE_SHOW_DETAIL_RANGE"].flatMap(HistoryRange.init(rawValue:))

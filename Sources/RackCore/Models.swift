@@ -206,6 +206,8 @@ public struct Snapshot: Sendable {
     public var failedUnits: [FailedUnit]?
     /// Runner identities and jobs; nil on fast ticks and on hosts without runners.
     public var ci: CIStatus?
+    /// Only from the host a ci-dispatcher runs on.
+    public var dispatch: CIDispatch?
     /// Slow-tick process lists; nil when the section is absent (fast ticks, hosts without nvidia-smi).
     public var gpuProcesses: [GPUProcess]?
     public var topMemory: [TopProcess]?

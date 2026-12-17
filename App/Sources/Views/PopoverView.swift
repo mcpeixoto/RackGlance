@@ -7,7 +7,11 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 8) {
             PopoverHeader()
             FiringAlertsList()
-            CIJobsRow()
+            if let d = model.dispatch {
+                CIDispatchRow(report: d.report, receivedAt: d.receivedAt)
+            } else {
+                CIJobsRow()
+            }
             if model.hosts.isEmpty {
                 EmptyHostsView()
             } else {

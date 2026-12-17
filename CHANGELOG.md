@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+- CI Jobs window, opened from the popover's CI row: the queue grouped by repository with how
+  long each job has waited, and one card per machine with its running and last finished jobs.
+  Running jobs show their usual duration and turn orange at twice that.
+- The popover's CI row lists the queue by repository and the running jobs by machine.
+- The host window's Runners tab shows jobs of single-use (JIT) runners, which leave no logs
+  behind on the host.
+- All three need a ci-dispatcher on one of the hosts. Without one, the CI row and the Runners
+  tab work as before.
+- Fixed: hosts behind a `ProxyCommand` that calls a Homebrew tool such as `cloudflared` were
+  unreachable when the app was opened from Finder, because `ssh` got a PATH without Homebrew.
+- Collector: new slow-tick section `@@dispatch`, only on the host whose
+  `~/.config/ci-dispatcher/dispatcher.toml` exists.
+
 ## 0.4.1
 
 - Fixed: the GitHub queue could exhaust your GitHub API rate limit. It asked about every

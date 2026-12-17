@@ -44,6 +44,7 @@ public enum FrameParser {
         if let lines = sections["docker"] { snap.containers = parseContainers(lines, stats: sections["dockerstats"] ?? []) }
         if let lines = sections["units"] { snap.failedUnits = lines.compactMap(parseUnit) }
         if let lines = sections["ci"] { snap.ci = parseCI(lines) }
+        if let lines = sections["dispatch"] { snap.dispatch = parseDispatch(lines) }
         if let lines = sections["gpuproc"] { snap.gpuProcesses = lines.compactMap(parseGPUProcess) }
         if let lines = sections["topmem"] { snap.topMemory = lines.compactMap(parseTopProcess) }
         return snap

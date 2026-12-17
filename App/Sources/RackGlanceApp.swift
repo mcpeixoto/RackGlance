@@ -21,6 +21,12 @@ struct RackGlanceApp: App {
                 .environment(model)
         }
 
+        Window("CI Jobs", id: "ci") {
+            CIWindow()
+                .environment(model)
+        }
+        .defaultSize(width: 980, height: 700)
+
         Settings {
             SettingsView()
                 .environment(model)
